@@ -139,7 +139,7 @@ const WORDS = ['sushi','playa','helado','tiburón ballena','perro','gato','sol',
   'anteojos','corona','fantasma','robot','sirena','pingüino','araña','flor','luna','estrella','fuego','castillo','hamburguesa','papas fritas','palta','plátano','sandía','piña','elefante','jirafa',
   'caracol','abeja','ballena','conejo','pirata','unicornio','muñeco de nieve','hada','escoba','computador','televisor','lápiz','tijeras','llave','candado','cámara de fotos','semáforo','puente','faro','carpa'];
 const PREFIX = 'dibuja-cumple-v1-';
-const PICK_MS = 15000, DRAW_MS = 80000, REVEAL_MS = 6000, BOARD_MS = 6000;
+const PICK_MS = 15000, DRAW_MS = 120000, REVEAL_MS = 6000, BOARD_MS = 6000;
 const AV = ['🐶','🐱','🦊','🐼','🐨','🐯','🦁','🐸','🐵','🐧','🦄','🐙','🦈','🐳','🦋','🐢'];
 const av = i => AV[i] || AV[0];
 const COLORS = ['#14202b','#e21b3c','#ff8a00','#ffc400','#26b34a','#1368ce','#8e3fd8','#ff5c93','#8b5a2b','#ffffff'];
@@ -321,8 +321,9 @@ const pname = id => S.players[id] ? S.players[id].name : '';
 function startMaster(nombre, resume) {
   if (!needPeer()) return;
   role = 'master';
-  S = resume || {code: String(1000 + Math.floor(Math.random() * 9000)), nombre, phase: 'lobby', rounds: 1, order: [], turn: -1, drawer: null, options: [], word: '', startAt: 0, endsAt: 0, guessed: {}, feed: [], used: [], rev: [], players: {}};
+  S = resume || {code: String(1000 + Math.floor(Math.random() * 9000)), nombre, phase: 'lobby', rounds: 1, drawMs: DRAW_MS, draws: {}, lastAt: {}, lastDrawer: null, turn: -1, drawer: null, options: [], word: '', startAt: 0, endsAt: 0, guessed: {}, feed: [], used: [], rev: [], players: {}};
   for (const p of Object.values(S.players)) p.on = false;
+  S.draws = S.draws || {}; S.lastAt = S.lastAt || {}; S.drawMs = S.drawMs || DRAW_MS;
   save(); history.replaceState(null, '', location.pathname);
   openMasterPeer(); wake(); playMusic();
   document.addEventListener('click', () => { if (role === 'master' && musicOn && music.paused) playMusic(); }, {once: true});
@@ -340,7 +341,7 @@ function openMasterPeer() {
   peer.on('open', () => { net = 'ok'; render(); });
   peer.on('connection', c => {
     c.on('data', d => onMasterData(c, d));
-    c.on('close', () => { if (c.pid && conns[c.pid] === c) { delete conns[c.pid]; if (S.players[c.pid]) S.players[c.pid].on = false; checkAllGuessed(); renderSoon(); } });
+    c.on('close', () => { if (c.pid && conns[c.pid] === c) { delete conns[c.pid]; if (S.players[c.pid]) S.players[c.pid].on = false; drawerLost(c.pid); checkAllGuessed(); renderSoon(); } });
   });
   peer.on('disconnected', () => { net = 'Reconectando…'; renderSoon(); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
   peer.on('error', e => {
@@ -363,10 +364,10 @@ function onMasterData(c, d) {
       if (Object.values(S.players).some(x => x.name.toLowerCase() === name.toLowerCase())) return c.send({t: 'err', m: 'Ese nombre ya lo tiene otra persona. Prueba con otro.'});
       if (Object.keys(S.players).length >= 30) return c.send({t: 'err', m: 'La sala está llena.'});
       p = S.players[pid] = {name, av: 0, score: 0, prev: 0, gain: 0, streak: 0, up: 0, pos: 0};
-      if (S.phase !== 'lobby' && S.phase !== 'final') S.order.push(pid); // entra a la fila para dibujar
     }
     const avi = Number(d.av); if (avi >= 0 && avi < AV.length) p.av = avi;
     p.on = true; c.pid = pid;
+    if (pid === S.drawer) clearTimeout(dcTimer);
     if (conns[pid] && conns[pid] !== c) { try { conns[pid].close(); } catch (e) {} }
     conns[pid] = c; save();
     sendTo(pid);
@@ -393,7 +394,7 @@ function onMasterData(c, d) {
 }
 
 function hint() {
-  const w = S.word; const el = S.endsAt - Date.now(); const frac = 1 - Math.max(0, el) / DRAW_MS;
+  const w = S.word; const el = S.endsAt - Date.now(); const frac = 1 - Math.max(0, el) / drawMs();
   const n = (frac >= 0.5 ? 1 : 0) + (frac >= 0.75 ? 1 : 0);
   const show = new Set(S.rev.slice(0, n));
   return [...w].map((ch, i) => ch === ' ' ? ' ' : show.has(i) ? ch : '_').join('');
@@ -401,11 +402,11 @@ function hint() {
 function pview(pid) {
   const p = S.players[pid]; const r = rank(); const isD = pid === S.drawer; const dr = S.players[S.drawer];
   const showWord = ((isD || S.guessed[pid]) && S.phase === 'draw') || ['reveal', 'board'].includes(S.phase);
-  return {t: 'state', nombre: S.nombre, phase: S.phase, turn: S.turn, total: S.order.length,
+  return {t: 'state', nombre: S.nombre, phase: S.phase, turn: S.turn, total: 0, pending: pending(),
     drawer: dr ? {name: dr.name, av: dr.av} : null, isDrawer: isD,
     options: S.phase === 'pick' && isD ? S.options : null,
     word: showWord ? S.word : null, hint: S.phase === 'draw' && !isD ? hint() : null,
-    left: Math.max(0, S.endsAt - Date.now()), dur: S.phase === 'pick' ? PICK_MS : DRAW_MS,
+    left: Math.max(0, S.endsAt - Date.now()), dur: S.phase === 'pick' ? PICK_MS : drawMs(),
     guessed: !!S.guessed[pid], myGain: S.guessed[pid] || 0,
     count: {ok: Object.keys(S.guessed).length, of: guessers().length},
     feed: S.feed.slice(-8),
@@ -417,22 +418,47 @@ function sendTo(pid) { const c = conns[pid]; if (c && c.open && S.players[pid]) 
 function broadcast() { for (const pid in conns) sendTo(pid); }
 function broadcastSoon() { if (bTimer) return; bTimer = setTimeout(() => { bTimer = null; broadcast(); render(); }, 120); }
 
-function clearTimers() { clearTimeout(pTimer); clearTimeout(dTimer); clearTimeout(aTimer); hTimers.forEach(clearTimeout); hTimers = []; }
+function clearTimers() { clearTimeout(dcTimer); clearTimeout(pTimer); clearTimeout(dTimer); clearTimeout(aTimer); hTimers.forEach(clearTimeout); hTimers = []; }
 function pickWords() {
   let pool = WORDS.filter(w => !S.used.includes(w)); if (pool.length < 3) { S.used = []; pool = WORDS.slice(); }
   return shuffle(pool).slice(0, 3);
 }
 function beginTurn() {
   clearTimers();
-  let t = S.turn + 1;
-  while (t < S.order.length && !(S.players[S.order[t]] && S.players[S.order[t]].on)) t++;
-  if (t >= S.order.length) return finish();
-  S.turn = t; S.drawer = S.order[t]; S.options = pickWords(); S.word = ''; S.guessed = {}; S.feed = [];
+  const next = chooseDrawer();
+  if (!next) return finish();
+  S.turn++; S.drawer = next; S.options = pickWords(); S.word = ''; S.guessed = {}; S.feed = [];
   S.phase = 'pick'; S.startAt = Date.now(); S.endsAt = S.startAt + PICK_MS; S.autoAt = 0; S.paused = false;
   for (const p of Object.values(S.players)) { p.prev = p.score; p.gain = 0; }
   clearInk(); relay({t: 'clear'});
   pTimer = setTimeout(() => beginDraw(Math.floor(Math.random() * 3)), PICK_MS + 300);
   save(); broadcast(); render();
+}
+// Le toca a quien lleva MENOS turnos dibujando (y, si empatan, a quien hace más rato que no dibuja).
+// Nunca repite el mismo dos veces seguidas si hay alguien más. Si alguien estaba desconectado, recupera su turno al volver.
+function chooseDrawer() {
+  let c = Object.keys(S.players).filter(id => S.players[id].on && (S.draws[id] || 0) < S.rounds);
+  if (!c.length) return null;
+  if (c.length > 1) c = c.filter(id => id !== S.lastDrawer);
+  c = shuffle(c).sort((a, b) => (S.draws[a] || 0) - (S.draws[b] || 0) || (S.lastAt[a] || 0) - (S.lastAt[b] || 0));
+  return c[0];
+}
+function pending() { return S ? Object.keys(S.players).filter(id => S.players[id].on).reduce((n, id) => n + Math.max(0, S.rounds - (S.draws[id] || 0)), 0) : 0; }
+function drawMs() { return S && S.drawMs ? S.drawMs : DRAW_MS; }
+function turnLabel() { const k = pending(); return `Turno ${S.turn + 1}${k ? ` · faltan ${k}` : ' · último'}`; }
+let dcTimer = null;
+// Si se desconecta quien dibuja: mientras elige palabra, el turno pasa a otro; mientras dibuja, se espera 15 s.
+function drawerLost(pid) {
+  if (pid !== S.drawer) return;
+  if (S.phase === 'pick') { S.turn--; setTimeout(() => { if (S.phase === 'pick' && !(S.players[pid] && S.players[pid].on)) beginTurn(); }, 1200); }
+  else if (S.phase === 'draw') {
+    clearTimeout(dcTimer);
+    dcTimer = setTimeout(() => {
+      if (S.phase !== 'draw' || S.drawer !== pid || (S.players[pid] && S.players[pid].on)) return;
+      if (!Object.keys(S.guessed).length) S.draws[pid] = Math.max(0, (S.draws[pid] || 1) - 1); // no le cuenta el turno
+      S.feed.push({k: 'sys', text: `${pname(pid)} se desconectó. Pasamos al siguiente.`}); endTurn();
+    }, 15000);
+  }
 }
 function beginDraw(i) {
   if (S.phase !== 'pick') return;
@@ -440,10 +466,11 @@ function beginDraw(i) {
   S.word = S.options[i] || S.options[0]; S.used.push(S.word);
   const idx = [...S.word].map((ch, k) => ch === ' ' ? -1 : k).filter(k => k >= 0);
   S.rev = idx.length >= 4 ? shuffle(idx).slice(0, 2) : [];
-  S.phase = 'draw'; S.startAt = Date.now(); S.endsAt = S.startAt + DRAW_MS; S.guessed = {};
+  S.phase = 'draw'; S.startAt = Date.now(); S.endsAt = S.startAt + drawMs(); S.guessed = {};
+  S.draws[S.drawer] = (S.draws[S.drawer] || 0) + 1; S.lastAt[S.drawer] = Date.now(); S.lastDrawer = S.drawer;
   S.feed = [{k: 'sys', text: `${pname(S.drawer)} está dibujando…`}];
-  dTimer = setTimeout(endTurn, DRAW_MS + 300);
-  hTimers = [DRAW_MS * 0.5, DRAW_MS * 0.75].map(ms => setTimeout(() => { broadcast(); render(); }, ms + 50));
+  dTimer = setTimeout(endTurn, drawMs() + 300);
+  hTimers = [drawMs() * 0.5, drawMs() * 0.75].map(ms => setTimeout(() => { broadcast(); render(); }, ms + 50));
   save(); broadcast(); render();
 }
 function handleGuess(pid, text) {
@@ -451,7 +478,7 @@ function handleGuess(pid, text) {
   const p = S.players[pid];
   if ((' ' + g + ' ').includes(' ' + w + ' ') || g.replace(/ /g, '') === w.replace(/ /g, '')) {
     const first = Object.keys(S.guessed).length === 0;
-    const frac = Math.max(0, S.endsAt - Date.now()) / DRAW_MS;
+    const frac = Math.max(0, S.endsAt - Date.now()) / drawMs();
     const pts = 100 + Math.round(200 * frac) + (first ? 50 : 0);
     p.score += pts; p.gain += pts; S.guessed[pid] = pts;
     const dr = S.players[S.drawer]; if (dr) { dr.score += 50; dr.gain += 50; }
@@ -488,11 +515,12 @@ function act(a, v) {
   if (a === 'start') {
     const ids = Object.keys(S.players).filter(id => S.players[id].on);
     if (ids.length < 2) return;
-    S.order = []; for (let r = 0; r < S.rounds; r++) S.order.push(...shuffle(ids));
+    S.draws = {}; S.lastAt = {}; S.lastDrawer = null;
     S.turn = -1; S.used = []; beginTurn();
   }
   else if (a === 'rounds') { S.rounds = Number(v) || 1; save(); render(); }
-  else if (a === 'skip') endTurn();
+  else if (a === 'time') { S.drawMs = (Number(v) || 120) * 1000; save(); render(); }
+  else if (a === 'skip') { if (S.phase === 'pick') { S.draws[S.drawer] = (S.draws[S.drawer] || 0) + 1; S.lastDrawer = S.drawer; } endTurn(); }
   else if (a === 'board') { S.phase = 'board'; armAuto(BOARD_MS); save(); broadcast(); render(); }
   else if (a === 'pause') {
     S.paused = !S.paused;
@@ -503,7 +531,7 @@ function act(a, v) {
   else if (a === 'again') {
     clearTimers();
     for (const p of Object.values(S.players)) Object.assign(p, {score: 0, prev: 0, gain: 0, streak: 0, up: 0, pos: 0, prevPos: 0});
-    S.phase = 'lobby'; S.turn = -1; S.order = []; S.drawer = null; clearInk(); relay({t: 'clear'}); save(); broadcast(); render();
+    S.phase = 'lobby'; S.turn = -1; S.draws = {}; S.lastAt = {}; S.lastDrawer = null; S.drawer = null; clearInk(); relay({t: 'clear'}); save(); broadcast(); render();
   }
   else if (a === 'kick') { const c = conns[v]; delete S.players[v]; delete conns[v]; try { c && c.send({t: 'kicked'}); setTimeout(() => c && c.close(), 300); } catch (e) {} if (v === S.drawer && (S.phase === 'draw' || S.phase === 'pick')) endTurn(); save(); render(); }
   else if (a === 'exit') { if (!exitArmed) { exitArmed = true; render(); return; } clearTimers(); try { peer.destroy(); } catch (e) {} music.pause(); mbtn.hidden = true; ls('dib-master', null); S = null; exitArmed = false; home(); }
@@ -529,15 +557,18 @@ function renderMaster() {
       <div class="chips">${np ? rank().map(p => `<button class="chip ${p.on ? '' : 'off'}" data-act="kick" data-v="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}">${av(p.av)} ${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join('') : '<p class="sub">Esperando jugadores…</p>'}</div>
       <div class="card"><b>Reglas</b>${RULES}
         <label>¿Cuántas veces dibuja cada uno?</label>
-        <div class="seg">${[1, 2, 3].map(n => `<button class="btn ghost ${S.rounds === n ? 'on' : ''}" data-act="rounds" data-v="${n}">${n} ${n === 1 ? 'vez' : 'veces'}</button>`).join('')}</div></div>
+        <div class="seg">${[1, 2, 3].map(n => `<button class="btn ghost ${S.rounds === n ? 'on' : ''}" data-act="rounds" data-v="${n}">${n} ${n === 1 ? 'vez' : 'veces'}</button>`).join('')}</div>
+        <label>Tiempo para dibujar</label>
+        <div class="seg">${[90, 120, 150].map(n => `<button class="btn ghost ${drawMs() === n * 1000 ? 'on' : ''}" data-act="time" data-v="${n}">${n === 90 ? '1:30' : n === 120 ? '2:00' : '2:30'} min</button>`).join('')}</div>
+        <p class="small">Todos dibujan la misma cantidad de veces. Si alguien se desconecta, recupera su turno cuando vuelve.</p></div>
       <button class="btn alt" data-act="start" ${online >= 2 ? '' : 'disabled'}>${online >= 2 ? `Empezar (${online * S.rounds} turnos)` : 'Se necesitan 2 jugadores'}</button>
       <p class="small center">Deja esta pantalla encendida. Toca un nombre para sacarlo.</p>`;
   } else if (S.phase === 'pick') {
-    h += `<div class="bar"><span class="tag">Turno ${S.turn + 1} de ${S.order.length}</span></div>
+    h += `<div class="bar"><span class="tag">${turnLabel()}</span></div>
       <div class="verdict wait"><span class="big">${av(dr ? dr.av : 0)}</span><h2>Le toca dibujar a ${esc(pname(S.drawer))}</h2><p class="sub">Está eligiendo su palabra secreta…</p><div class="timer"><div class="ring" data-ring><span data-left></span></div></div></div>
       <button class="btn ghost" data-act="skip">Saltar turno</button>`;
   } else if (S.phase === 'draw') {
-    h += `<div class="bar"><span class="tag">Turno ${S.turn + 1} de ${S.order.length}</span><span class="pill">🖍 ${av(dr ? dr.av : 0)} ${esc(pname(S.drawer))}</span></div>
+    h += `<div class="bar"><span class="tag">${turnLabel()}</span><span class="pill">🖍 ${av(dr ? dr.av : 0)} ${esc(pname(S.drawer))}</span></div>
       <div class="timer"><div class="ring" data-ring><span data-left></span></div>${hintHTML(hint(), S.word.replace(/ /g, '').length)}</div>
       <div class="cvbox big" id="cvbox"></div>
       <div class="chips">${guessers().map(id => `<span class="chip ${S.guessed[id] ? 'ok' : ''}">${av(S.players[id].av)} ${esc(S.players[id].name)}${S.guessed[id] ? ' ✔' : ''}</span>`).join('')}</div>
@@ -545,16 +576,16 @@ function renderMaster() {
       <button class="btn ghost" data-act="skip">Terminar turno</button>`;
   } else if (S.phase === 'reveal') {
     const res = Object.entries(S.guessed).sort((a, b) => b[1] - a[1]);
-    h += `<div class="bar"><span class="tag">Turno ${S.turn + 1} de ${S.order.length}</span><span class="pill">🖍 ${esc(pname(S.drawer))}</span></div>
+    h += `<div class="bar"><span class="tag">${turnLabel()}</span><span class="pill">🖍 ${esc(pname(S.drawer))}</span></div>
       <div class="word"><small>La palabra era</small>${esc(S.word)}</div>
       <div class="cvbox" id="cvbox"></div>
       <div class="card"><b>${res.length ? `Adivinaron ${res.length}:` : 'Nadie adivinó 😅'}</b>${res.length ? `<span>${res.map(([id, pts]) => `${av(S.players[id] ? S.players[id].av : 0)} ${esc(pname(id))} +${pts}`).join(' · ')}</span><span>${esc(pname(S.drawer))} gana +${res.length * 50} por dibujar</span>` : ''}</div>
       ${autoCtl('Ranking', 'board')}`;
   } else if (S.phase === 'board') {
     const r = rank();
-    h += `<div class="bar"><span class="tag">Ranking · turno ${S.turn + 1} de ${S.order.length}</span><span class="small">👑 líder · 🔥 racha · ⬆ sube</span></div>
+    h += `<div class="bar"><span class="tag">Ranking · ${turnLabel()}</span><span class="small">👑 líder · 🔥 racha · ⬆ sube</span></div>
       ${barsHTML(r.slice(0, 10).map((p, i) => ({...p, pos: i + 1})))}
-      ${autoCtl(S.turn + 1 < S.order.length ? 'Siguiente turno' : 'Ver ganadores', 'next')}`;
+      ${autoCtl(pending() ? 'Siguiente turno' : 'Ver ganadores', 'next')}`;
   } else if (S.phase === 'final') {
     const r = rank(); const [a, b, c] = r;
     const st = (p, k, n) => p ? `<div class="step s${k}"><b>${n}</b><span class="face">${av(p.av)}</span><span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>` : '<div></div>';
@@ -653,7 +684,7 @@ function renderPlayer() {
   const dr = V.drawer || {name: '', av: 0};
   let h = top + (pnet ? `<p class="center small">${esc(pnet)}</p>` : '');
   if (V.phase === 'lobby') {
-    h += `<header class="hero"><span class="big">${av(V.me.av)}</span><h1>¡Estás dentro, ${esc(V.me.name)}!</h1><p class="sub">Espera a que el maestro empiece. Deja la pantalla encendida.</p></header>
+    h += `<header class="hero"><span class="big">${av(V.me.av)}</span><h1>¡Estás dentro, ${esc(V.me.name)}!</h1><p class="sub">Espera a que el maestro empiece.</p><p class="small">No bloquees el celular ni cambies de app: si te desconectas cuando te toca, tu turno pasa a otro (lo recuperas al volver).</p></header>
       <div class="card"><b>Cómo se juega</b>${RULES}</div>`;
   } else if (V.phase === 'pick') {
     if (V.isDrawer) h += `<div class="verdict wait"><h2>¡Te toca dibujar!</h2><p class="sub">Elige una palabra. Nadie más la verá.</p><div class="timer"><div class="ring" data-ring><span data-left></span></div></div></div>
@@ -727,7 +758,7 @@ function tick() {
   const na = document.querySelector('[data-auto]');
   if (na && role === 'master' && S && !S.paused && S.autoAt) na.textContent = 'Sigue solo en ' + Math.max(0, Math.ceil((S.autoAt - Date.now()) / 1000)) + ' s';
   const end = role === 'master' ? (S && S.endsAt) : endLocal;
-  const D = role === 'master' ? (S && S.phase === 'pick' ? PICK_MS : DRAW_MS) : (V && V.dur) || DRAW_MS;
+  const D = role === 'master' ? (S && S.phase === 'pick' ? PICK_MS : drawMs()) : (V && V.dur) || DRAW_MS;
   const left = Math.max(0, (end || 0) - Date.now());
   const el = document.querySelector('[data-left]'); const ring = document.querySelector('[data-ring]');
   if (el) el.textContent = Math.ceil(left / 1000);
