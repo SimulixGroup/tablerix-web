@@ -72,6 +72,23 @@ input:focus{outline:3px solid var(--pink);border-color:transparent}
 .row .pos{font-size:20px;color:#b8325f}.row .pts{font-variant-numeric:tabular-nums}.row .gain{font-size:13px;color:#26890c;display:block;text-align:right}
 .row.me{outline:3px solid var(--gold)}
 .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars{display:flex;flex-direction:column;gap:9px}
+.brow{display:flex;flex-direction:column;gap:3px}
+.bl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:16px}
+.bl .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl .ps{color:var(--gold);min-width:1.4em}
+.bl .bv{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl .bg{font-size:13px;color:#7dff9b;white-space:nowrap}
+.track{height:22px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--gold));width:var(--to);animation:grow 1.4s cubic-bezier(.2,.8,.2,1) .2s both}
+.brow.me .track i{background:linear-gradient(90deg,#3fd2ff,#7dff9b)}
+.brow.me .bn{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+@keyframes grow{from{width:var(--from)}to{width:var(--to)}}
+.bd{white-space:nowrap;font-size:15px}
+.bd span{display:inline-block;animation:pop .6s ease-out 1.2s both}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.auto{display:flex;gap:8px}.auto .btn{flex:1}
+.nextin{text-align:center;font-size:14px;opacity:.8}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin-top:10px}
 .step{border-radius:14px 14px 4px 4px;text-align:center;padding:10px 6px;color:var(--ink);font-weight:700;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
 .step .nm{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -117,11 +134,11 @@ const Q = [
   {t:'¿Qué animal le gusta más a {n}?', o:['El delfín','El tiburón ballena','El pulpo','La tortuga marina'], c:1},
   {t:'¿Cuál es la estación del año favorita de {n}?', o:['Verano','Primavera','Otoño','Invierno'], c:0},
   {t:'¿Qué día nació {n}?', o:['6 de diciembre de 2008','7 de diciembre de 2009','6 de diciembre de 2009','16 de diciembre de 2009'], c:2},
-  {t:'¿Qué prefiere {n}?', o:['Frío','Calor'], c:1, s:12},
-  {t:'¿Qué prefiere {n}?', o:['Playa','Lago'], c:0, s:12},
-  {t:'¿Qué prefiere {n}?', o:['Perros','Gatos'], c:0, s:12},
-  {t:'¿Qué prefiere {n}?', o:['Dulce','Salado'], c:1, s:12},
-  {t:'¿Qué prefiere {n}?', o:['Navidad','Año Nuevo'], c:0, s:12},
+  {t:'¿Qué prefiere {n}?', o:['Frío','Calor'], c:1},
+  {t:'¿Qué prefiere {n}?', o:['Playa','Lago'], c:0},
+  {t:'¿Qué prefiere {n}?', o:['Perros','Gatos'], c:0},
+  {t:'¿Qué prefiere {n}?', o:['Dulce','Salado'], c:1},
+  {t:'¿Qué prefiere {n}?', o:['Navidad','Año Nuevo'], c:0},
 ];
 const TIME = 20000;           // 20 segundos por pregunta (o lo que diga s:)
 const dur = i => (Q[i] && Q[i].s ? Q[i].s * 1000 : TIME);
@@ -139,6 +156,20 @@ const ls = (k, v) => { try {
 } catch (e) { return null; } };
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const fmt = n => Number(n || 0).toLocaleString('es-CL');
+// 👑 líder · 🔥 racha de aciertos · ⬆ subió puestos
+function badges(p) {
+  let b = '';
+  if (p.pos === 1 && p.score > 0) b += '<span title="Va primero">👑</span>';
+  if (p.streak >= 2) b += `<span title="Racha de ${p.streak} aciertos">🔥${p.streak >= 3 ? p.streak : ''}</span>`;
+  if (p.up > 0) b += `<span title="Subió ${p.up} puesto(s)">⬆${p.up}</span>`;
+  return b ? `<span class="bd">${b}</span>` : '';
+}
+function barsHTML(list, meName) {
+  const max = Math.max(1, ...list.map(p => p.score));
+  return `<div class="bars">${list.map(p => `<div class="brow ${p.name === meName ? 'me' : ''}">
+    <div class="bl"><span class="ps">${p.pos}</span><span class="bn">${av(p.av)} ${esc(p.name)}</span>${badges(p)}<span class="bv">${p.gain ? `<span class="bg">+${fmt(p.gain)}</span> ` : ''}${fmt(p.score)}</span></div>
+    <div class="track"><i style="--from:${(100 * (p.prev || 0) / max).toFixed(1)}%;--to:${(100 * p.score / max).toFixed(1)}%"></i></div></div>`).join('')}</div>`;
+}
 const CAKE = `<svg class="cake" viewBox="0 0 240 200" aria-hidden="true">
   <ellipse cx="120" cy="186" rx="100" ry="10" fill="rgba(0,0,0,.25)"/>
   <rect x="34" y="112" width="172" height="70" rx="14" fill="#ff5c93"/><rect x="34" y="112" width="172" height="20" rx="10" fill="#fff8f2"/>
@@ -235,6 +266,7 @@ function startMaster(nombre, resume) {
   openMasterPeer(); wake(); playMusic();
   document.addEventListener('click', () => { if (role === 'master' && musicOn && music.paused) playMusic(); }, {once: true});
   if (S.phase === 'question') { if (Date.now() > S.endsAt) timeUp(); else armTimer(); }
+  else if ((S.phase === 'reveal' || S.phase === 'board') && !S.paused) armAuto(Math.max(2500, (S.autoAt || 0) - Date.now()));
   render();
 }
 
@@ -288,8 +320,9 @@ function pview(pid) {
   return {t: 'state', nombre: S.nombre, phase: S.phase, qi: S.qi, total: Q.length,
     q: q ? {t: N(q.t), o: q.o.map(N)} : null, left: Math.max(0, S.endsAt - Date.now()), dur: dur(Math.max(0, S.qi)),
     correct: done ? S.correct : null,
-    me: {av: p.av, name: p.name, score: p.score, pos: r.findIndex(x => x.id === pid) + 1, of: r.length, ans: a ? a.c : null, gain: p.gain, ok: p.ok, streak: p.streak},
-    top: r.slice(0, 3).map(x => ({av: x.av, name: x.name, score: x.score}))};
+    me: {av: p.av, name: p.name, score: p.score, prev: p.prev || 0, pos: r.findIndex(x => x.id === pid) + 1, of: r.length, ans: a ? a.c : null, gain: p.gain, ok: p.ok, streak: p.streak, up: p.up || 0},
+    top: r.slice(0, 5).map((x, i) => ({av: x.av, name: x.name, score: x.score, prev: x.prev || 0, gain: x.gain, streak: x.streak, up: x.up || 0, pos: i + 1})),
+    autoAt: S.autoAt ? S.autoAt - Date.now() : 0};
 }
 function sendTo(pid) { const c = conns[pid]; if (c && c.open && S.players[pid]) { try { c.send(pview(pid)); } catch (e) {} } }
 function broadcast() { for (const pid in conns) sendTo(pid); }
@@ -307,7 +340,9 @@ function timeUp() {
   else score();
 }
 function score() {
+  rank().forEach((x, i) => { S.players[x.id].prevPos = i + 1; });
   for (const p of Object.values(S.players)) {
+    p.prev = p.score;
     const a = p.ans[S.qi];
     if (a && a.c === S.correct) {
       p.streak = (p.streak || 0) + 1;
@@ -316,22 +351,41 @@ function score() {
     } else { p.streak = 0; p.gain = 0; p.ok = false; }
     p.score += p.gain;
   }
-  S.phase = 'reveal'; save(); broadcast(); render();
+  rank().forEach((x, i) => { const p = S.players[x.id]; p.pos = i + 1; p.up = S.qi > 0 && p.gain > 0 && p.prevPos > p.pos ? p.prevPos - p.pos : 0; });
+  S.phase = 'reveal'; armAuto(REVEAL_MS); save(); broadcast(); render();
 }
+// ====== avance automático ======
+const REVEAL_MS = 5000, BOARD_MS = 7000;
+let aTimer = null;
+function armAuto(ms) {
+  clearTimeout(aTimer); S.autoAt = Date.now() + ms;
+  if (!S.paused) aTimer = setTimeout(autoStep, ms);
+}
+function autoStep() { if (S.phase === 'reveal') act('board'); else if (S.phase === 'board') act('next'); }
 function act(a, v) {
   if (a === 'start') beginQ(0);
   else if (a === 'close') timeUp();
   else if (a === 'pick') { if (S.phase === 'choose') { S.correct = v; score(); } }
-  else if (a === 'board') { S.phase = 'board'; save(); broadcast(); render(); }
-  else if (a === 'next') { if (S.qi + 1 < Q.length) beginQ(S.qi + 1); else { S.phase = 'final'; save(); broadcast(); render(); confetti(); } }
+  else if (a === 'board') { S.phase = 'board'; armAuto(BOARD_MS); save(); broadcast(); render(); }
+  else if (a === 'pause') {
+    S.paused = !S.paused;
+    if (S.paused) { clearTimeout(aTimer); S.rem = Math.max(1500, S.autoAt - Date.now()); S.autoAt = 0; }
+    else armAuto(S.rem || 3000);
+    save(); broadcast(); render();
+  }
+  else if (a === 'next') { clearTimeout(aTimer); S.autoAt = 0; S.paused = false; if (S.qi + 1 < Q.length) beginQ(S.qi + 1); else { S.phase = 'final'; save(); broadcast(); render(); confetti(); } }
   else if (a === 'again') {
-    for (const p of Object.values(S.players)) Object.assign(p, {score: 0, streak: 0, ans: {}, gain: 0, ok: false});
-    S.phase = 'lobby'; S.qi = -1; S.correct = null; save(); broadcast(); render();
+    for (const p of Object.values(S.players)) Object.assign(p, {score: 0, prev: 0, streak: 0, ans: {}, gain: 0, ok: false, up: 0, pos: 0, prevPos: 0});
+    clearTimeout(aTimer); S.autoAt = 0; S.paused = false; S.phase = 'lobby'; S.qi = -1; S.correct = null; save(); broadcast(); render();
   }
   else if (a === 'kick') { const c = conns[v]; delete S.players[v]; delete conns[v]; try { c && c.send({t: 'kicked'}); setTimeout(() => c && c.close(), 300); } catch (e) {} save(); render(); }
-  else if (a === 'exit') { if (!exitArmed) { exitArmed = true; render(); return; } clearTimeout(qTimer); try { peer.destroy(); } catch (e) {} music.pause(); mbtn.hidden = true; ls('qtmc-master', null); S = null; exitArmed = false; home(); }
+  else if (a === 'exit') { if (!exitArmed) { exitArmed = true; render(); return; } clearTimeout(qTimer); clearTimeout(aTimer); try { peer.destroy(); } catch (e) {} music.pause(); mbtn.hidden = true; ls('qtmc-master', null); S = null; exitArmed = false; home(); }
 }
 let exitArmed = false;
+function autoCtl(label, a) {
+  return `<p class="nextin" data-auto>${S.paused ? 'En pausa' : ''}</p>
+    <div class="auto"><button class="btn ghost" data-act="pause">${S.paused ? '▶ Seguir' : '⏸ Pausa'}</button><button class="btn alt" data-act="${a}">${label} ya</button></div>`;
+}
 const joinUrl = () => location.origin + location.pathname + '?sala=' + S.code;
 
 function optsHTML(q, {counts, correct, pick, total} = {}) {
@@ -369,18 +423,18 @@ function renderMaster() {
       ${optsHTML({o: q.o.map(N)}, {pick: true})}`;
   } else if (S.phase === 'reveal') {
     const counts = q.o.map((_, i) => Object.values(S.players).filter(p => p.ans[S.qi] && p.ans[S.qi].c === i).length);
-    const ok = Object.values(S.players).filter(p => p.ok).sort((x, y) => x.ans[S.qi].ms - y.ans[S.qi].ms).map(p => av(p.av) + ' ' + p.name);
+    const ok = Object.values(S.players).filter(p => p.ok).sort((x, y) => x.ans[S.qi].ms - y.ans[S.qi].ms).map(p => `${av(p.av)} ${esc(p.name)}${p.streak >= 2 ? ' 🔥' : ''}`);
     h += `<div class="bar"><span class="tag">Pregunta ${S.qi + 1} de ${Q.length}</span></div>
       <div class="qtext">${esc(N(q.t))}</div>
       ${optsHTML({o: q.o.map(N)}, {counts, correct: S.correct, total: Math.max(1, np)})}
-      <div class="card"><b>${ok.length ? `Acertaron ${ok.length} (el más rápido primero): ` : 'Nadie acertó 😅'}</b><span>${esc(ok.join(', '))}</span></div>
-      <button class="btn alt" data-act="board">Ver ranking</button>`;
+      <div class="card"><b>${ok.length ? `Acertaron ${ok.length} (el más rápido primero): ` : 'Nadie acertó 😅'}</b><span>${ok.join(', ')}</span></div>
+      ${autoCtl('Ranking', 'board')}`;
   } else if (S.phase === 'board') {
     const r = rank();
-    h += `<h2>Ranking después de la ${S.qi + 1}ª</h2>
-      <div class="rows">${r.slice(0, 6).map((p, i) => `<div class="row"><span class="pos">${i + 1}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}${p.gain ? `<span class="gain">+${fmt(p.gain)}</span>` : ''}</span></div>`).join('')}</div>
-      ${r.length > 6 ? `<p class="small center">y ${r.length - 6} más</p>` : ''}
-      <button class="btn alt" data-act="next">${S.qi + 1 < Q.length ? 'Siguiente pregunta' : 'Ver ganadores'}</button>`;
+    h += `<div class="bar"><span class="tag">Ranking · pregunta ${S.qi + 1} de ${Q.length}</span><span class="small">👑 líder · 🔥 racha · ⬆ sube</span></div>
+      ${barsHTML(r.slice(0, 10).map((p, i) => ({...p, pos: i + 1})))}
+      ${r.length > 10 ? `<p class="small center">y ${r.length - 10} más</p>` : ''}
+      ${autoCtl(S.qi + 1 < Q.length ? 'Siguiente pregunta' : 'Ver ganadores', 'next')}`;
   } else if (S.phase === 'final') {
     const r = rank(); const [a, b, c] = r;
     const st = (p, k, n) => p ? `<div class="step s${k}"><b>${n}</b><span class="face">${av(p.av)}</span><span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>` : '<div></div>';
@@ -477,11 +531,12 @@ function renderPlayer() {
   } else if (V.phase === 'reveal') {
     const ok = V.me.ok;
     h += `<div class="verdict ${ok ? 'good' : 'bad'}"><h1>${ok ? '¡Correcto!' : V.me.ans === null ? 'Se acabó el tiempo' : 'Incorrecto'}</h1>
-      ${ok ? `<span class="big">+${fmt(V.me.gain)}</span>${V.me.streak > 1 ? `<span class="tag">Racha de ${V.me.streak}</span>` : ''}` : `<p class="sub">Era: ${SH[V.correct]} ${esc(q.o[V.correct])}</p>`}</div>
-      <p class="center sub">Vas en el puesto <b>${V.me.pos}</b> de ${V.me.of}</p>`;
+      ${ok ? `<span class="big">+${fmt(V.me.gain)}</span>${V.me.streak > 1 ? `<span class="tag">🔥 Racha de ${V.me.streak}</span>` : ''}` : `<p class="sub">Era: ${SH[V.correct]} ${esc(q.o[V.correct])}</p>`}</div>
+      <p class="center sub">Vas en el puesto <b>${V.me.pos}</b> de ${V.me.of} ${badges(V.me)}</p>`;
   } else if (V.phase === 'board') {
-    h += `<div class="verdict wait"><p class="sub">Tu puesto</p><span class="big">${V.me.pos}º</span><p>de ${V.me.of} · ${fmt(V.me.score)} puntos</p></div>
-      <div class="rows">${V.top.map((p, i) => `<div class="row ${i + 1 === V.me.pos ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>`;
+    const list = V.top.slice(); if (V.me.pos > list.length) list.push({...V.me});
+    h += `<div class="verdict wait"><p class="sub">Tu puesto</p><span class="big">${V.me.pos}º</span><p>de ${V.me.of} · ${fmt(V.me.score)} puntos ${badges(V.me)}</p></div>
+      ${barsHTML(list, V.me.name)}`;
   } else if (V.phase === 'final') {
     h += `<header class="hero">${CAKE}<h1>${V.me.pos === 1 ? '¡Ganaste! Nadie la conoce como tú' : `Terminaste en el puesto ${V.me.pos}º`}</h1><p class="sub">${fmt(V.me.score)} puntos · ${V.me.of} jugadores</p></header>
       <div class="rows">${V.top.map((p, i) => `<div class="row ${i + 1 === V.me.pos ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>
@@ -499,6 +554,8 @@ app.addEventListener('click', e => {
 
 // ====== temporizador en pantalla ======
 function tick() {
+  const na = document.querySelector('[data-auto]');
+  if (na && role === 'master' && S && !S.paused && S.autoAt) na.textContent = 'Sigue solo en ' + Math.max(0, Math.ceil((S.autoAt - Date.now()) / 1000)) + ' s';
   const end = role === 'master' ? (S && S.endsAt) : endLocal;
   const left = Math.max(0, end - Date.now());
   const el = document.querySelector('[data-left]'); const ring = document.querySelector('[data-ring]');
