@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3a0d2e">
-<meta name="claude:search" content="Juego de trivia de cumpleaños tipo concurso, para jugar desde el celular. Un teléfono maestro crea la sala y muestra un código QR; los invitados responden preguntas divertidas con cuatro botones de colores y suman puntos. Incluye ranking, podio final y música de fondo.">
-<title>¿Qué tanto me conoces?</title>
+<meta name="claude:search" content="Juego de trivia de cumpleaños tipo concurso con avatares, para jugar desde el celular. Un teléfono maestro crea la sala y muestra un código QR; los invitados responden preguntas divertidas con cuatro botones de colores y suman puntos. Incluye ranking, podio final y música de fondo.">
+<title>¿Quién conoce más a Sofía?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -75,8 +75,10 @@ input:focus{outline:3px solid var(--pink);border-color:transparent}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin-top:10px}
 .step{border-radius:14px 14px 4px 4px;text-align:center;padding:10px 6px;color:var(--ink);font-weight:700;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
 .step .nm{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.s1{background:var(--gold);height:170px}.s2{background:#e8e3ea;height:130px}.s3{background:#f0b089;height:105px}
-.step b{font-size:30px}
+.s1{background:var(--gold);min-height:200px}.s2{background:#e8e3ea;min-height:168px}.s3{background:#f0b089;min-height:150px}
+.step b{font-size:30px}.step .face{font-size:34px;line-height:1}
+.avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.av{border:2px solid #e6d3dc;background:#fff;border-radius:12px;font-size:24px;min-height:46px;padding:0;cursor:pointer}.av.sel{border-color:var(--pink);background:#ffe1ec;transform:scale(1.08)}
+@media(max-width:380px){.avs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -87,7 +89,7 @@ input:focus{outline:3px solid var(--pink);border-color:transparent}
 </style>
 <main id="app">
   <header class="hero">
-    <h1>¿Qué tanto me conoces?</h1>
+    <h1>¿Quién conoce más a Sofía?</h1>
     <p class="sub">Cargando el juego…</p>
   </header>
 </main>
@@ -104,23 +106,27 @@ input:focus{outline:3px solid var(--pink);border-color:transparent}
 // c: número = respuesta correcta fija (0=▲ roja, 1=◆ azul, 2=● amarilla, 3=■ verde)
 // c: null   = al acabar el tiempo, la cumpleañera elige cuál es la verdadera
 const Q = [
-  {t:'¿Quién es el verdadero amor de la vida de {n}?', o:['Tom, el gato','Brad Pitt','Su almohada','El WiFi'], c:0},
-  {t:'Entre las tres hermanas, {n} es…', o:['La mayor','La del medio','La menor','La hija favorita (según ella)'], c:1},
-  {t:'¿Cuándo se pone MÁS cariñosa {n}?', o:['Cuando quiere conseguir algo','El día de su cumpleaños','Cuando Tom la ignora','Siempre, es un amor'], c:0},
-  {t:'Le sirven a {n} un plato que no le gusta. ¿Qué hace?', o:['Lo aparta con cara de asco','Se come solo lo que le gusta','Pide otra cosa','Se lo pasa a Tom'], c:null},
-  {t:'¿Cuál es la comida favorita de {n}?', o:['Pizza','Sushi','Completos','Lo que cocine otro'], c:null},
-  {t:'¿Qué comida NO se comería {n} ni por plata?', o:['Guatitas','Hígado','Porotos','Charquicán'], c:null},
-  {t:'Si {n} fuera jefa de una empresa, sería…', o:['Mandona con cariño','Mandona sin cariño','Mandona, pero con comida se le pasa','Un pan de Dios (mentira)'], c:null},
-  {t:'Si Tom pudiera hablar, ¿qué le diría a {n}?', o:['Dame comida, humana','Ya, suéltame, mucho beso','Aquí mando yo, no tú','Te amo, no me dejes nunca'], c:null},
-  {t:'¿Cómo sería el domingo ideal de {n}?', o:['Dormir hasta las 2 de la tarde','Series y sillón con Tom','Salir con amigas','Dar órdenes desde el sillón'], c:null},
-  {t:'¿Cuál es el mayor talento de {n}?', o:['Convencer a cualquiera de hacer lo que ella quiere','Dormir en cualquier parte','Encontrarle defectos a la comida','Hacer reír a todos'], c:null},
-  {t:'¿Qué superpoder elegiría {n}?', o:['Volar','Leer mentes','Hacerse invisible','Crecer 20 cm cuando quiera'], c:null},
-  {t:'¿Qué emoji usa más {n}?', o:['😂','❤️','🙄','😘'], c:null},
-  {t:'Si un genio le concediera un deseo a {n}, pediría…', o:['Plata infinita','Vacaciones eternas','Que Tom viva para siempre','Que todos le hagan caso'], c:null},
-  {t:'¿Qué edad tenía {n} cuando su hermano Diego se fue de la casa?', o:['5 años','9 años','13 años','17 años'], c:1},
-  {t:'Del 1 al 10, ¿cuánto quiere {n} a sus hermanos?', o:['10','100','1.000','Infinito, pero nunca lo va a admitir'], c:3},
+  {t:'¿Cuál es la comida favorita de {n}?', o:['Pizza','Pastas','Sushi','Hamburguesa'], c:2},
+  {t:'¿Qué le gusta hacer a {n} en su tiempo libre?', o:['Ver series','Dormir','Escuchar música','Salir con amigas'], c:1},
+  {t:'¿Cuál es el lugar favorito de {n}?', o:['La playa','El mall','La montaña','Su pieza'], c:0},
+  {t:'¿Cuál es el helado favorito de {n}?', o:['Chocolate','Frutilla','Tres leches','Manjar'], c:2},
+  {t:'¿Qué es lo que más le molesta a {n}?', o:['Que la interrumpan','Que la apuren','Que le saquen fotos sin avisar','Que le toquen sus cosas'], c:1},
+  {t:'¿Cuál es el mayor sueño de {n}?', o:['Tener su propia casa','Ser famosa','Tener su propio negocio','Viajar por el mundo'], c:3},
+  {t:'¿Cuál es el color favorito de {n}?', o:['Celeste','Lila','Rosado','Verde agua'], c:0},
+  {t:'¿Cuál es el cantante favorito de {n}?', o:['Karol G','Feid','Peso Pluma','Bad Bunny'], c:3},
+  {t:'¿Qué animal le gusta más a {n}?', o:['El delfín','El tiburón ballena','El pulpo','La tortuga marina'], c:1},
+  {t:'¿Cuál es la estación del año favorita de {n}?', o:['Verano','Primavera','Otoño','Invierno'], c:0},
+  {t:'¿Qué día nació {n}?', o:['6 de diciembre de 2008','7 de diciembre de 2009','6 de diciembre de 2009','16 de diciembre de 2009'], c:2},
+  {t:'¿Qué prefiere {n}?', o:['Frío','Calor'], c:1, s:12},
+  {t:'¿Qué prefiere {n}?', o:['Playa','Lago'], c:0, s:12},
+  {t:'¿Qué prefiere {n}?', o:['Perros','Gatos'], c:0, s:12},
+  {t:'¿Qué prefiere {n}?', o:['Dulce','Salado'], c:1, s:12},
+  {t:'¿Qué prefiere {n}?', o:['Navidad','Año Nuevo'], c:0, s:12},
 ];
-const TIME = 20000;           // 20 segundos por pregunta
+const TIME = 20000;           // 20 segundos por pregunta (o lo que diga s:)
+const dur = i => (Q[i] && Q[i].s ? Q[i].s * 1000 : TIME);
+const AV = ['🐶','🐱','🦊','🐼','🐨','🐯','🦁','🐸','🐵','🐧','🦄','🐙','🦈','🐳','🦋','🐢'];
+const av = i => AV[i] || AV[0];
 const PREFIX = 'qtmc-cumple-v1-';
 const SH = ['▲','◆','●','■'];
 
@@ -187,7 +193,7 @@ function home(err) {
   role = null;
   const saved = ls('qtmc-master');
   app.innerHTML = `
-  <header class="hero">${CAKE}<h1>¿Qué tanto me conoces?</h1><p class="sub">Trivia de cumpleaños para jugar con el celular</p></header>
+  <header class="hero">${CAKE}<h1>¿Quién conoce más a la cumpleañera?</h1><p class="sub">Trivia de cumpleaños para jugar con el celular</p></header>
   ${err ? `<div class="err">${esc(err)}</div>` : ''}
   <form class="card" id="fj">
     <label for="code">Vengo a jugar: código de la sala</label>
@@ -196,7 +202,7 @@ function home(err) {
   </form>
   <form class="card" id="fm">
     <label for="nom">Soy el maestro del juego</label>
-    <input id="nom" maxlength="30" placeholder="Nombre de la cumpleañera" value="${esc(saved?.nombre || '')}">
+    <input id="nom" maxlength="30" placeholder="Nombre de la cumpleañera" value="${esc(saved?.nombre || 'Sofía')}">
     <button class="btn alt">Crear sala</button>
     ${saved ? `<button type="button" class="btn ghost" id="resume">Volver a mi sala ${esc(saved.code)}</button>` : ''}
     <p class="small">El celular maestro muestra el QR y dirige las preguntas. No juega.</p>
@@ -258,8 +264,9 @@ function onMasterData(c, d) {
       if (!name) return c.send({t: 'err', m: 'Escribe tu nombre'});
       if (Object.values(S.players).some(x => x.name.toLowerCase() === name.toLowerCase())) return c.send({t: 'err', m: 'Ese nombre ya lo tiene otra persona. Prueba con otro.'});
       if (Object.keys(S.players).length >= 60) return c.send({t: 'err', m: 'La sala está llena.'});
-      p = S.players[pid] = {name, score: 0, streak: 0, ans: {}, gain: 0, ok: false};
+      p = S.players[pid] = {name, av: 0, score: 0, streak: 0, ans: {}, gain: 0, ok: false};
     }
+    const avi = Number(d.av); if (avi >= 0 && avi < AV.length) p.av = avi;
     p.on = true; c.pid = pid;
     if (conns[pid] && conns[pid] !== c) { try { conns[pid].close(); } catch (e) {} }
     conns[pid] = c; save(); sendTo(pid); renderSoon();
@@ -279,10 +286,10 @@ function pview(pid) {
   const p = S.players[pid]; const r = rank(); const q = S.qi >= 0 ? Q[S.qi] : null; const a = p.ans[S.qi];
   const done = ['reveal', 'board', 'final'].includes(S.phase);
   return {t: 'state', nombre: S.nombre, phase: S.phase, qi: S.qi, total: Q.length,
-    q: q ? {t: N(q.t), o: q.o.map(N)} : null, left: Math.max(0, S.endsAt - Date.now()),
+    q: q ? {t: N(q.t), o: q.o.map(N)} : null, left: Math.max(0, S.endsAt - Date.now()), dur: dur(Math.max(0, S.qi)),
     correct: done ? S.correct : null,
-    me: {name: p.name, score: p.score, pos: r.findIndex(x => x.id === pid) + 1, of: r.length, ans: a ? a.c : null, gain: p.gain, ok: p.ok, streak: p.streak},
-    top: r.slice(0, 3).map(x => ({name: x.name, score: x.score}))};
+    me: {av: p.av, name: p.name, score: p.score, pos: r.findIndex(x => x.id === pid) + 1, of: r.length, ans: a ? a.c : null, gain: p.gain, ok: p.ok, streak: p.streak},
+    top: r.slice(0, 3).map(x => ({av: x.av, name: x.name, score: x.score}))};
 }
 function sendTo(pid) { const c = conns[pid]; if (c && c.open && S.players[pid]) { try { c.send(pview(pid)); } catch (e) {} } }
 function broadcast() { for (const pid in conns) sendTo(pid); }
@@ -290,7 +297,7 @@ function broadcast() { for (const pid in conns) sendTo(pid); }
 function armTimer() { clearTimeout(qTimer); qTimer = setTimeout(timeUp, Math.max(0, S.endsAt - Date.now()) + 400); }
 function beginQ(i) {
   S.qi = i; S.phase = 'question'; S.correct = Q[i].c;
-  S.startAt = Date.now() + 400; S.endsAt = S.startAt + TIME;
+  S.startAt = Date.now() + 400; S.endsAt = S.startAt + dur(i);
   armTimer(); save(); broadcast(); render();
 }
 function timeUp() {
@@ -304,7 +311,7 @@ function score() {
     const a = p.ans[S.qi];
     if (a && a.c === S.correct) {
       p.streak = (p.streak || 0) + 1;
-      p.gain = Math.round(1000 * (1 - Math.min(1, a.ms / TIME) / 2)) + Math.min(500, (p.streak - 1) * 100);
+      p.gain = Math.round(1000 * (1 - Math.min(1, a.ms / dur(S.qi)) / 2)) + Math.min(500, (p.streak - 1) * 100);
       p.ok = true;
     } else { p.streak = 0; p.gain = 0; p.ok = false; }
     p.score += p.gain;
@@ -342,17 +349,17 @@ function renderMaster() {
   const q = S.qi >= 0 ? Q[S.qi] : null;
   let h = top;
   if (S.phase === 'lobby') {
-    h += `<header class="hero"><h1>¿Qué tanto conoces a ${esc(S.nombre)}?</h1><p class="sub">Escanea el QR con la cámara para unirte</p></header>
+    h += `<header class="hero"><h1>¿Quién conoce más a ${esc(S.nombre)}?</h1><p class="sub">Escanea el QR con la cámara para unirte</p></header>
       <div class="qrbox" id="qr"></div>
       <p class="center small">o entra a <b>${esc(location.host + location.pathname)}</b> con el código</p>
       <div class="code">${esc(S.code)}</div>
-      <div class="chips">${np ? rank().map(p => `<button class="chip ${p.on ? '' : 'off'}" data-act="kick" data-v="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join('') : '<p class="sub">Esperando jugadores…</p>'}</div>
+      <div class="chips">${np ? rank().map(p => `<button class="chip ${p.on ? '' : 'off'}" data-act="kick" data-v="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}">${av(p.av)} ${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join('') : '<p class="sub">Esperando jugadores…</p>'}</div>
       <button class="btn alt" data-act="start" ${np ? '' : 'disabled'}>Empezar (${Q.length} preguntas)</button>
       <p class="small center">Deja esta pantalla encendida y no cambies de app mientras juegan. Toca un nombre para sacarlo.</p>`;
   } else if (S.phase === 'question') {
     h += `<div class="bar"><span class="tag">Pregunta ${S.qi + 1} de ${Q.length}</span><span>${answered()}/${np} respondieron</span></div>
       <div class="qtext">${esc(N(q.t))}</div>
-      <div class="timer"><div class="ring" data-ring><span data-left>20</span></div><p class="sub">${q.c === null ? `Al final, ${esc(S.nombre)} dirá cuál es la verdadera.` : 'Léela en voz alta.'}</p></div>
+      <div class="timer"><div class="ring" data-ring><span data-left></span></div><p class="sub">${q.c === null ? `Al final, ${esc(S.nombre)} dirá cuál es la verdadera.` : 'Léela en voz alta. ¡Más rápido = más puntos!'}</p></div>
       ${optsHTML({o: q.o.map(N)})}
       <button class="btn ghost" data-act="close">Cerrar respuestas ya</button>`;
   } else if (S.phase === 'choose') {
@@ -362,24 +369,24 @@ function renderMaster() {
       ${optsHTML({o: q.o.map(N)}, {pick: true})}`;
   } else if (S.phase === 'reveal') {
     const counts = q.o.map((_, i) => Object.values(S.players).filter(p => p.ans[S.qi] && p.ans[S.qi].c === i).length);
-    const ok = Object.values(S.players).filter(p => p.ok).map(p => p.name);
+    const ok = Object.values(S.players).filter(p => p.ok).sort((x, y) => x.ans[S.qi].ms - y.ans[S.qi].ms).map(p => av(p.av) + ' ' + p.name);
     h += `<div class="bar"><span class="tag">Pregunta ${S.qi + 1} de ${Q.length}</span></div>
       <div class="qtext">${esc(N(q.t))}</div>
       ${optsHTML({o: q.o.map(N)}, {counts, correct: S.correct, total: Math.max(1, np)})}
-      <div class="card"><b>${ok.length ? `Acertaron ${ok.length}: ` : 'Nadie acertó 😅'}</b><span>${esc(ok.join(', '))}</span></div>
+      <div class="card"><b>${ok.length ? `Acertaron ${ok.length} (el más rápido primero): ` : 'Nadie acertó 😅'}</b><span>${esc(ok.join(', '))}</span></div>
       <button class="btn alt" data-act="board">Ver ranking</button>`;
   } else if (S.phase === 'board') {
     const r = rank();
     h += `<h2>Ranking después de la ${S.qi + 1}ª</h2>
-      <div class="rows">${r.slice(0, 6).map((p, i) => `<div class="row"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="pts">${fmt(p.score)}${p.gain ? `<span class="gain">+${fmt(p.gain)}</span>` : ''}</span></div>`).join('')}</div>
+      <div class="rows">${r.slice(0, 6).map((p, i) => `<div class="row"><span class="pos">${i + 1}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}${p.gain ? `<span class="gain">+${fmt(p.gain)}</span>` : ''}</span></div>`).join('')}</div>
       ${r.length > 6 ? `<p class="small center">y ${r.length - 6} más</p>` : ''}
       <button class="btn alt" data-act="next">${S.qi + 1 < Q.length ? 'Siguiente pregunta' : 'Ver ganadores'}</button>`;
   } else if (S.phase === 'final') {
     const r = rank(); const [a, b, c] = r;
-    const st = (p, k, n) => p ? `<div class="step s${k}"><b>${n}</b><span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>` : '<div></div>';
-    h += `<header class="hero"><h1>¡Quien más conoce a ${esc(S.nombre)}!</h1></header>
+    const st = (p, k, n) => p ? `<div class="step s${k}"><b>${n}</b><span class="face">${av(p.av)}</span><span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>` : '<div></div>';
+    h += `<header class="hero"><h1>¡Quien más conoce a ${esc(S.nombre)} es…!</h1></header>
       <div class="podium">${st(b, 2, '2')}${st(a, 1, '1')}${st(c, 3, '3')}</div>
-      <div class="rows">${r.slice(3).map((p, i) => `<div class="row"><span class="pos">${i + 4}</span><span class="nm">${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>
+      <div class="rows">${r.slice(3).map((p, i) => `<div class="row"><span class="pos">${i + 4}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>
       <button class="btn alt" data-act="again">Jugar otra vez</button>`;
   }
   h += `<button class="btn ghost" data-act="exit" style="margin-top:auto">${exitArmed ? 'Toca de nuevo para cerrar la sala' : 'Cerrar sala'}</button>`;
@@ -402,7 +409,7 @@ function startPlayer(code) {
   if (!needPeer()) return;
   role = 'player'; V = null; joinErr = '';
   const saved = ls('qtmc-p-' + code);
-  me = {code, pid: saved?.pid || rid(), name: saved?.name || '', joined: !!saved?.joined, pending: false, conn: null};
+  me = {code, pid: saved?.pid || rid(), name: saved?.name || '', av: saved?.av ?? Math.floor(Math.random() * AV.length), joined: !!saved?.joined, pending: false, conn: null};
   if (me.joined) connect(); else render();
 }
 function connect() {
@@ -418,22 +425,22 @@ function connect() {
 }
 function dial() {
   if (!peer || !peer.open) return;
-  if (me.conn && me.conn.open) { me.conn.send({t: 'hello', pid: me.pid, name: me.name}); return; }
+  if (me.conn && me.conn.open) { me.conn.send({t: 'hello', pid: me.pid, name: me.name, av: me.av}); return; }
   if (me.conn && Date.now() - dialAt < 6000) return;
   try { me.conn && me.conn.close(); } catch (e) {}
   dialAt = Date.now();
   const c = peer.connect(PREFIX + me.code, {reliable: true}); me.conn = c;
-  c.on('open', () => { c.send({t: 'hello', pid: me.pid, name: me.name}); });
+  c.on('open', () => { c.send({t: 'hello', pid: me.pid, name: me.name, av: me.av}); });
   c.on('data', d => {
     if (!d || typeof d !== 'object') return;
     if (d.t === 'state') {
       const prev = V; V = d; pnet = ''; endLocal = Date.now() + d.left;
-      if (!me.joined) { me.joined = true; me.pending = false; ls('qtmc-p-' + me.code, {pid: me.pid, name: me.name, joined: true}); }
+      if (!me.joined) { me.joined = true; me.pending = false; ls('qtmc-p-' + me.code, {pid: me.pid, name: me.name, av: me.av, joined: true}); }
       if (d.phase === 'final' && (!prev || prev.phase !== 'final')) confetti();
       if (d.phase === 'reveal' && (!prev || prev.phase !== 'reveal') && navigator.vibrate) { try { navigator.vibrate(d.me.ok ? 80 : [60, 60, 60]); } catch (e) {} }
       render();
     } else if (d.t === 'err') {
-      joinErr = d.m; me.joined = false; me.pending = false; V = null; pnet = ''; ls('qtmc-p-' + me.code, {pid: me.pid, name: me.name, joined: false}); render();
+      joinErr = d.m; me.joined = false; me.pending = false; V = null; pnet = ''; ls('qtmc-p-' + me.code, {pid: me.pid, name: me.name, av: me.av, joined: false}); render();
     } else if (d.t === 'kicked') {
       ls('qtmc-p-' + me.code, null); try { peer.destroy(); } catch (e) {} home('El maestro te sacó de la sala.');
     }
@@ -443,24 +450,25 @@ function dial() {
 setInterval(() => { if (role === 'player' && (me.joined || me.pending) && peer && peer.open && !(me.conn && me.conn.open)) dial(); }, 2500);
 
 function renderPlayer() {
-  let h = `<div class="bar"><span class="pill">Sala <b>${esc(me.code)}</b></span>${me.joined && me.name ? `<span class="pill">${esc(me.name)}</span>` : ''}${V ? `<span class="pill">${fmt(V.me.score)} pts</span>` : ''}</div>`;
+  let h = `<div class="bar"><span class="pill">Sala <b>${esc(me.code)}</b></span>${me.joined && me.name ? `<span class="pill">${av(V ? V.me.av : me.av)} ${esc(me.name)}</span>` : ''}${V ? `<span class="pill">${fmt(V.me.score)} pts</span>` : ''}</div>`;
   if (!me.joined && me.pending) { h += `<div class="spin"></div><p class="center sub">${esc(pnet || 'Entrando…')}</p>`; app.innerHTML = h; return; }
   if (!me.joined) {
-    h += `<header class="hero">${CAKE}<h1>¿Qué tanto la conoces?</h1><p class="sub">Escribe tu nombre para entrar</p></header>
+    h += `<header class="hero"><h1>¿Quién conoce más a la cumpleañera?</h1><p class="sub">Elige tu avatar y escribe tu nombre</p></header>
       ${joinErr ? `<div class="err">${esc(joinErr)}</div>` : ''}
-      <form class="card" id="fn"><label for="nm">Tu nombre</label><input id="nm" maxlength="18" autocomplete="nickname" value="${esc(me.name)}" placeholder="Como te dicen"><button class="btn">¡Listo!</button></form>`;
+      <form class="card" id="fn"><label>Tu avatar</label><div class="avs">${AV.map((a, i) => `<button type="button" class="av ${i === me.av ? 'sel' : ''}" data-av="${i}" aria-label="Avatar ${i + 1}">${a}</button>`).join('')}</div><label for="nm">Tu nombre</label><input id="nm" maxlength="18" autocomplete="nickname" value="${esc(me.name)}" placeholder="Como te dicen"><button class="btn">¡Listo!</button></form>`;
     if (pnet) h += `<p class="center sub">${esc(pnet)}</p>`;
     app.innerHTML = h;
-    document.getElementById('fn').onsubmit = e => { e.preventDefault(); const n = document.getElementById('nm').value.replace(/\s+/g, ' ').trim(); if (!n) return; me.name = n; joinErr = ''; me.pending = true; ls('qtmc-p-' + me.code, {pid: me.pid, name: n, joined: false}); connect(); };
+    document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { me.av = Number(b.dataset.av); document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('sel', x === b)); });
+    document.getElementById('fn').onsubmit = e => { e.preventDefault(); const n = document.getElementById('nm').value.replace(/\s+/g, ' ').trim(); if (!n) return; me.name = n; joinErr = ''; me.pending = true; ls('qtmc-p-' + me.code, {pid: me.pid, name: n, av: me.av, joined: false}); connect(); };
     return;
   }
   if (!V) { h += `<div class="spin"></div><p class="center sub">${esc(pnet || 'Conectando…')}</p>`; app.innerHTML = h; return; }
   const q = V.q;
   if (pnet) h += `<p class="center small">${esc(pnet)}</p>`;
   if (V.phase === 'lobby') {
-    h += `<header class="hero">${CAKE}<h1>¡Estás dentro, ${esc(V.me.name)}!</h1><p class="sub">Espera a que el maestro empiece. Deja la pantalla encendida.</p></header>`;
+    h += `<header class="hero"><span class="big">${av(V.me.av)}</span><h1>¡Estás dentro, ${esc(V.me.name)}!</h1><p class="sub">Espera a que el maestro empiece. Deja la pantalla encendida.</p></header>`;
   } else if (V.phase === 'question') {
-    h += `<div class="bar"><span class="tag">Pregunta ${V.qi + 1} de ${V.total}</span><div class="ring" data-ring style="width:52px;height:52px;font-size:20px"><span data-left style="width:40px;height:40px">20</span></div></div>
+    h += `<div class="bar"><span class="tag">Pregunta ${V.qi + 1} de ${V.total}</span><div class="ring" data-ring style="width:52px;height:52px;font-size:20px"><span data-left style="width:40px;height:40px"></span></div></div>
       <div class="qtext">${esc(q.t)}</div>`;
     if (V.me.ans === null) h += `<div class="opts">${q.o.map((o, i) => `<button class="opt o${i}" data-ans="${i}"><span class="sh">${SH[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
     else h += `<div class="verdict wait"><span class="big">${SH[V.me.ans]}</span><h2>Respuesta enviada</h2><p class="sub">${esc(q.o[V.me.ans])}</p><p class="small">Esperando a los demás…</p></div>`;
@@ -473,10 +481,10 @@ function renderPlayer() {
       <p class="center sub">Vas en el puesto <b>${V.me.pos}</b> de ${V.me.of}</p>`;
   } else if (V.phase === 'board') {
     h += `<div class="verdict wait"><p class="sub">Tu puesto</p><span class="big">${V.me.pos}º</span><p>de ${V.me.of} · ${fmt(V.me.score)} puntos</p></div>
-      <div class="rows">${V.top.map((p, i) => `<div class="row ${i + 1 === V.me.pos ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>`;
+      <div class="rows">${V.top.map((p, i) => `<div class="row ${i + 1 === V.me.pos ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>`;
   } else if (V.phase === 'final') {
     h += `<header class="hero">${CAKE}<h1>${V.me.pos === 1 ? '¡Ganaste! Nadie la conoce como tú' : `Terminaste en el puesto ${V.me.pos}º`}</h1><p class="sub">${fmt(V.me.score)} puntos · ${V.me.of} jugadores</p></header>
-      <div class="rows">${V.top.map((p, i) => `<div class="row ${i + 1 === V.me.pos ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>
+      <div class="rows">${V.top.map((p, i) => `<div class="row ${i + 1 === V.me.pos ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${av(p.av)} ${esc(p.name)}</span><span class="pts">${fmt(p.score)}</span></div>`).join('')}</div>
       <p class="center sub">¡Feliz cumpleaños, ${esc(V.nombre)}!</p>`;
   }
   app.innerHTML = h;
@@ -495,7 +503,8 @@ function tick() {
   const left = Math.max(0, end - Date.now());
   const el = document.querySelector('[data-left]'); const ring = document.querySelector('[data-ring]');
   if (el) el.textContent = Math.ceil(left / 1000);
-  if (ring) ring.style.setProperty('--p', Math.min(1, left / TIME).toFixed(3));
+  const D = role === 'master' ? (S ? dur(S.qi) : TIME) : (V && V.dur) || TIME;
+  if (ring) ring.style.setProperty('--p', Math.min(1, left / D).toFixed(3));
 }
 setInterval(tick, 200);
 
