@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123a5c">
+<title>¡Dibuja y adivina!</title>
+<meta name="claude:search" content="Juego de dibujo y adivinanzas tipo Pictionary para cumpleaños, jugado desde celulares. Un teléfono maestro crea la sala con un código QR; por turnos un jugador dibuja una palabra secreta con el dedo y los demás escriben qué es. Incluye avatares, puntajes por rapidez, ranking en barras, podio y música.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fiesta familiar, juguetona
+   IDEA: una pizarra de colegio pasada de mano en mano
+   PICTURE: la hoja blanca donde se dibuja, al centro de todo
+   COLOUR/TYPE: azul pizarra profundo, tiza amarilla y rosada; Fredoka
+   LAYOUT: una columna de celular, lienzo cuadrado, controles grandes */
+:root{--bg:#123a5c;--bg2:#1d5a85;--ink:#14202b;--pink:#ff5c93;--gold:#ffc83d;--card:#fffaf0;--ok:#26b34a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:17px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% -10%,var(--bg2),var(--bg) 70%)}
+#app{max-width:560px;margin:0 auto;padding:12px 14px 70px;min-height:100dvh;display:flex;flex-direction:column;gap:12px}
+h1{font-size:clamp(28px,8vw,42px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(21px,5.6vw,28px);line-height:1.12;margin:0;text-wrap:balance;font-weight:600}
+p{margin:0}.sub{opacity:.85}.small{font-size:14px;opacity:.78}.center{text-align:center}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+label{font-weight:600}
+input{font:500 18px Fredoka,system-ui;padding:13px;border-radius:12px;border:2px solid #d8e2ea;background:#fff;color:var(--ink);width:100%}
+input:focus{outline:3px solid var(--gold);border-color:transparent}
+.btn{font:600 19px Fredoka,system-ui;border:0;border-radius:14px;padding:14px 18px;min-height:52px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 4px 0 #b8325f;width:100%}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8325f}
+.btn.alt{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b88a14}
+.btn.ghost{background:transparent;color:inherit;box-shadow:none;border:2px solid currentColor;opacity:.85}
+.btn:disabled{opacity:.45}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.err{background:#ffe1e7;color:#9b1035;border-radius:10px;padding:10px 12px;font-weight:500}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5be37d;margin-right:6px}.dot.off{background:#ff8a8a}
+.tag{display:inline-block;background:var(--gold);color:var(--ink);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.art{width:min(60vw,220px);height:auto}
+.wig{transform-origin:50% 90%;animation:wig 1.6s ease-in-out infinite alternate}
+@keyframes wig{to{transform:rotate(-8deg)}}
+.rules{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.qrbox{background:#fff;border-radius:18px;padding:14px;align-self:center;display:grid;place-items:center}
+.qrbox img,.qrbox canvas{display:block;width:min(60vw,230px)!important;height:auto!important}
+.code{font-size:clamp(42px,13vw,60px);font-weight:700;letter-spacing:.12em;text-align:center;line-height:1;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:99px;padding:8px 12px;font:500 16px Fredoka,system-ui;display:inline-flex;gap:6px;align-items:center}
+.chip.off{opacity:.5}.chip.ok{background:var(--ok)}
+.seg{display:flex;gap:8px}.seg .btn{flex:1;min-height:46px;font-size:17px}
+.seg .btn.on{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b88a14;opacity:1;border:0}
+.avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.av{border:2px solid #d8e2ea;background:#fff;border-radius:12px;font-size:24px;min-height:46px;padding:0;cursor:pointer}
+.av.sel{border-color:var(--pink);background:#ffe1ec;transform:scale(1.08)}
+@media(max-width:380px){.avs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* lienzo */
+.cvbox{width:min(100%,56dvh);align-self:center;aspect-ratio:1;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative}
+.cvbox.big{width:min(100%,62dvh)}
+.cv{display:block;width:100%;height:100%;touch-action:none}
+.hint{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:clamp(22px,6.5vw,30px);font-weight:700;letter-spacing:.02em}
+.hint b{display:inline-block;min-width:.9em;text-align:center;border-bottom:3px solid var(--gold);line-height:1.1}
+.hint i{width:.7em}
+.hint small{font-size:14px;opacity:.7;align-self:center;margin-left:6px;font-weight:500}
+.word{background:var(--gold);color:var(--ink);border-radius:14px;padding:8px 14px;text-align:center;font-size:clamp(22px,6.5vw,30px);font-weight:700}
+.word small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.timer{display:flex;align-items:center;gap:10px}
+.ring{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:700;background:conic-gradient(var(--gold) calc(var(--p,1)*360deg),rgba(255,255,255,.15) 0)}
+.ring span{background:var(--bg);width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.tools{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);padding:0;cursor:pointer}
+.sw.sel{border-color:#fff;transform:scale(1.15)}
+.tb{min-width:44px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font:600 16px Fredoka,system-ui;padding:0 10px;cursor:pointer}
+.tb.sel{background:#fff;color:var(--ink)}
+.tb .d{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}
+.guess{display:flex;gap:8px}.guess input{flex:1}.guess .btn{width:auto;min-width:96px}
+.feed{display:flex;flex-direction:column;gap:4px;font-size:15px;max-height:190px;overflow:auto}
+.feed div{background:rgba(255,255,255,.1);border-radius:10px;padding:5px 10px;overflow-wrap:anywhere}
+.feed .ok{background:var(--ok);font-weight:600}.feed .sys{background:transparent;opacity:.75;padding:2px 4px}
+.verdict{border-radius:22px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.verdict.good{background:var(--ok)}.verdict.wait{background:rgba(255,255,255,.12)}
+.big{font-size:clamp(52px,17vw,84px);line-height:1;font-weight:700}
+.picks{display:flex;flex-direction:column;gap:10px}
+.picks .btn{font-size:24px;min-height:66px}
+.spin{width:40px;height:40px;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:700;padding:10px 18px;border-radius:99px;z-index:9;box-shadow:0 4px 0 rgba(0,0,0,.25);animation:tin .25s ease-out}
+@keyframes tin{from{transform:translate(-50%,-20px);opacity:0}}
+/* ranking */
+.bars{display:flex;flex-direction:column;gap:9px}
+.brow{display:flex;flex-direction:column;gap:3px}
+.bl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:16px}
+.bl .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl .ps{color:var(--gold);min-width:1.4em}
+.bl .bv{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl .bg{font-size:13px;color:#7dff9b;white-space:nowrap}
+.track{height:22px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--gold));width:var(--to);animation:grow 1.4s cubic-bezier(.2,.8,.2,1) .2s both}
+.brow.me .track i{background:linear-gradient(90deg,#3fd2ff,#7dff9b)}
+.brow.me .bn{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+@keyframes grow{from{width:var(--from)}to{width:var(--to)}}
+.bd{white-space:nowrap;font-size:15px}
+.bd span{display:inline-block;animation:pop .6s ease-out 1.2s both}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.auto{display:flex;gap:8px}.auto .btn{flex:1}
+.nextin{text-align:center;font-size:14px;opacity:.8}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;font-weight:600}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin-top:8px}
+.step{border-radius:14px 14px 4px 4px;text-align:center;padding:10px 6px;color:var(--ink);font-weight:700;display:flex;flex-direction:column;gap:4px}
+.step .nm{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step b{font-size:30px}.step .face{font-size:34px;line-height:1}
+.s1{background:var(--gold);min-height:200px}.s2{background:#e3e8ee;min-height:168px}.s3{background:#f0b089;min-height:150px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.mbtn{position:fixed;right:12px;bottom:12px;z-index:6;border:0;border-radius:99px;padding:10px 14px;min-height:44px;font:600 15px Fredoka,system-ui;background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #b88a14}
+.mbtn.off{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+</style>
+<main id="app">
+  <header class="hero"><h1>¡Dibuja y adivina!</h1><p class="sub">Cargando el juego…</p></header>
+</main>
+<div class="confetti" id="confetti"></div>
+<audio id="music" src="../musica.mp3" loop preload="none"></audio>
+<button id="mbtn" class="mbtn" hidden>♪ Música</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+// ====== PALABRAS (fáciles de dibujar; algunas guiñan a la cumpleañera) ======
+const WORDS = ['sushi','playa','helado','tiburón ballena','perro','gato','sol','avión','maleta','torta de cumpleaños','regalo','globo','vela','micrófono','audífonos','cama','árbol de navidad','lago','piscina',
+  'casa','bicicleta','guitarra','pizza','completo','empanada','dinosaurio','celular','reloj','paraguas','arcoíris','cohete','pulpo','tortuga','mariposa','montaña','volcán','barco','auto','tren','zapato',
+  'anteojos','corona','fantasma','robot','sirena','pingüino','araña','flor','luna','estrella','fuego','castillo','hamburguesa','papas fritas','palta','plátano','sandía','piña','elefante','jirafa',
+  'caracol','abeja','ballena','conejo','pirata','unicornio','muñeco de nieve','hada','escoba','computador','televisor','lápiz','tijeras','llave','candado','cámara de fotos','semáforo','puente','faro','carpa'];
+const PREFIX = 'dibuja-cumple-v1-';
+const PICK_MS = 15000, DRAW_MS = 80000, REVEAL_MS = 6000, BOARD_MS = 6000;
+const AV = ['🐶','🐱','🦊','🐼','🐨','🐯','🦁','🐸','🐵','🐧','🦄','🐙','🦈','🐳','🦋','🐢'];
+const av = i => AV[i] || AV[0];
+const COLORS = ['#14202b','#e21b3c','#ff8a00','#ffc400','#26b34a','#1368ce','#8e3fd8','#ff5c93','#8b5a2b','#ffffff'];
+const SZ = 1000;
+
+// ====== utilidades ======
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ls = (k, v) => { try {
+  if (v === undefined) return JSON.parse(localStorage.getItem(k));
+  if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v));
+} catch (e) { return null; } };
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const fmt = n => Number(n || 0).toLocaleString('es-CL');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function badges(p) {
+  let b = '';
+  if (p.pos === 1 && p.score > 0) b += '<span title="Va primero">👑</span>';
+  if (p.streak >= 2) b += `<span title="Adivinó ${p.streak} seguidas">🔥${p.streak >= 3 ? p.streak : ''}</span>`;
+  if (p.up > 0) b += `<span title="Subió ${p.up} puesto(s)">⬆${p.up}</span>`;
+  return b ? `<span class="bd">${b}</span>` : '';
+}
+function barsHTML(list, meName) {
+  const max = Math.max(1, ...list.map(p => p.score));
+  return `<div class="bars">${list.map(p => `<div class="brow ${p.name === meName ? 'me' : ''}">
+    <div class="bl"><span class="ps">${p.pos}</span><span class="bn">${av(p.av)} ${esc(p.name)}</span>${badges(p)}<span class="bv">${p.gain ? `<span class="bg">+${fmt(p.gain)}</span> ` : ''}${fmt(p.score)}</span></div>
+    <div class="track"><i style="--from:${(100 * (p.prev || 0) / max).toFixed(1)}%;--to:${(100 * p.score / max).toFixed(1)}%"></i></div></div>`).join('')}</div>`;
+}
+const ART = `<svg class="art" viewBox="0 0 240 190" aria-hidden="true">
+  <ellipse cx="120" cy="178" rx="96" ry="9" fill="rgba(0,0,0,.25)"/>
+  <rect x="30" y="20" width="180" height="140" rx="14" fill="#fffaf0"/><rect x="30" y="20" width="180" height="140" rx="14" fill="none" stroke="#c9a46a" stroke-width="8"/>
+  <path d="M62 120c14-40 36-58 52-40s30 4 40-12 26-6 30 10" fill="none" stroke="#1368ce" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="82" cy="62" r="15" fill="#ffc400"/><path d="M60 140h120" stroke="#26b34a" stroke-width="7" stroke-linecap="round"/>
+  <g class="wig"><rect x="160" y="64" width="16" height="88" rx="4" transform="rotate(28 168 108)" fill="#ff5c93"/><path d="M190 140l-10 22-8-20z" fill="#14202b" transform="rotate(28 168 108)"/></g>
+</svg>`;
+
+let wl = null;
+async function wake() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+document.addEventListener('click', wake);
+function confetti() {
+  const box = document.getElementById('confetti'); box.innerHTML = '';
+  const cols = ['#ff5c93','#ffc83d','#1368ce','#26b34a','#e21b3c','#fff'];
+  for (let i = 0; i < 90; i++) {
+    const el = document.createElement('i');
+    el.style.left = Math.random() * 100 + 'vw'; el.style.background = cols[i % cols.length];
+    el.style.animationDuration = (2.5 + Math.random() * 2.5) + 's'; el.style.animationDelay = (Math.random() * 1.5) + 's';
+    box.appendChild(el);
+  }
+  setTimeout(() => box.innerHTML = '', 7000);
+}
+let toastT = null;
+function toast(m) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2200);
+}
+function needPeer() {
+  if (window.Peer) return true;
+  app.innerHTML = `<header class="hero">${ART}<h1>Ups…</h1></header><div class="card"><p>No se pudo cargar la conexión del juego. Revisa que el celular tenga internet y recarga la página.</p><button class="btn" onclick="location.reload()">Recargar</button></div>`;
+  return false;
+}
+
+// ====== música ======
+const music = document.getElementById('music'), mbtn = document.getElementById('mbtn');
+let musicOn = ls('qtmc-music') !== false;
+music.volume = 0.5;
+function showMusicBtn() { mbtn.hidden = false; const off = !musicOn || music.paused; mbtn.classList.toggle('off', off); mbtn.textContent = off ? '♪ Activar música' : '♪ Música: sí'; }
+function playMusic() { if (!musicOn) return showMusicBtn(); const p = music.play(); if (p) p.then(showMusicBtn).catch(showMusicBtn); else showMusicBtn(); }
+mbtn.onclick = () => { if (!musicOn || music.paused) { musicOn = true; ls('qtmc-music', true); playMusic(); } else { musicOn = false; ls('qtmc-music', false); music.pause(); showMusicBtn(); } };
+
+// ====== LIENZO (compartido por todos) ======
+const CV = document.createElement('canvas'); CV.className = 'cv';
+let strokes = [];
+function g2d() { const g = CV.getContext('2d'); const k = CV.width / SZ; g.setTransform(k, 0, 0, k, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; return g; }
+function seg(g, s, from) {
+  const pts = s.pts; if (!pts.length) return;
+  g.strokeStyle = s.c; g.lineWidth = s.w; g.beginPath();
+  const a = pts[Math.max(0, from - 1)]; g.moveTo(a[0], a[1]);
+  if (pts.length === 1) g.lineTo(a[0] + 0.1, a[1]);
+  for (let i = Math.max(1, from); i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.stroke();
+}
+function redraw() {
+  if (!CV.width) return;
+  const g = CV.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, CV.width, CV.height);
+  const h = g2d(); for (const s of strokes) seg(h, s, 0);
+}
+function fit() {
+  const w = CV.clientWidth; if (!w) return;
+  const W = Math.round(w * Math.min(2, window.devicePixelRatio || 1));
+  if (CV.width !== W) { CV.width = W; CV.height = W; redraw(); }
+}
+new ResizeObserver(fit).observe(CV);
+function addInk(sid, c, w, pts) {
+  let s = strokes.find(x => x.sid === sid);
+  if (!s) { s = {sid, c, w, pts: []}; strokes.push(s); }
+  const from = s.pts.length; s.pts.push(...pts);
+  if (CV.width) seg(g2d(), s, from);
+}
+function undoInk(sid) { const i = strokes.findIndex(x => x.sid === sid); if (i >= 0) { strokes.splice(i, 1); redraw(); } }
+function clearInk() { strokes = []; redraw(); }
+function mountCanvas() { const box = document.getElementById('cvbox'); if (box && CV.parentNode !== box) box.appendChild(CV); requestAnimationFrame(fit); }
+
+// dibujar con el dedo (solo quien tiene el turno)
+let canDraw = false, pen = {c: COLORS[0], w: 10}, cur = null, pend = [], flushT = null, mySids = [];
+function pt(e) { const r = CV.getBoundingClientRect(); return [Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * SZ), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * SZ)]; }
+function flush() { flushT = null; if (!cur || !pend.length) return; sendInk({t: 'ink', sid: cur.sid, c: cur.c, w: cur.w, pts: pend}); pend = []; }
+CV.addEventListener('pointerdown', e => {
+  if (!canDraw) return; e.preventDefault(); CV.setPointerCapture(e.pointerId);
+  cur = {sid: rid(), c: pen.c, w: pen.c === '#ffffff' ? Math.max(pen.w, 34) : pen.w}; mySids.push(cur.sid);
+  const p = pt(e); pend = [p]; addInk(cur.sid, cur.c, cur.w, [p]); flushT = flushT || setTimeout(flush, 40);
+});
+CV.addEventListener('pointermove', e => {
+  if (!canDraw || !cur) return; e.preventDefault();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const ps = (evs.length ? evs : [e]).map(pt);
+  pend.push(...ps); addInk(cur.sid, cur.c, cur.w, ps); flushT = flushT || setTimeout(flush, 40);
+});
+const endStroke = () => { if (cur) { clearTimeout(flushT); flush(); cur = null; } };
+CV.addEventListener('pointerup', endStroke); CV.addEventListener('pointercancel', endStroke);
+function sendInk(m) {
+  if (role === 'player' && me.conn && me.conn.open) me.conn.send(m);
+}
+
+let role = null, peer = null, rTimer = null;
+function renderSoon() { if (rTimer) return; rTimer = setTimeout(() => { rTimer = null; render(); }, 60); }
+function render() { if (role === 'master') renderMaster(); else if (role === 'player') renderPlayer(); }
+
+const RULES = `<ol class="rules">
+  <li>Por turnos, a cada jugador le toca <b>dibujar</b> una palabra secreta en su celular.</li>
+  <li>Los demás ven el dibujo en vivo y <b>escriben</b> qué creen que es.</li>
+  <li>Mientras más rápido adivines, <b>más puntos</b> (hasta 350).</li>
+  <li>El que dibuja gana <b>50 puntos</b> por cada persona que adivina.</li>
+  <li>Prohibido escribir letras o números en el dibujo. ¡Ni hacer mímica!</li>
+</ol>`;
+
+// ====== PORTADA ======
+function home(err) {
+  role = null;
+  const saved = ls('dib-master');
+  app.innerHTML = `
+  <header class="hero">${ART}<h1>¡Dibuja y adivina!</h1><p class="sub">El juego de dibujar para el cumpleaños</p></header>
+  ${err ? `<div class="err">${esc(err)}</div>` : ''}
+  <form class="card" id="fj">
+    <label for="code">Vengo a jugar: código de la sala</label>
+    <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Ej: 4821" autocomplete="off">
+    <button class="btn">Entrar</button>
+  </form>
+  <form class="card" id="fm">
+    <label for="nom">Soy el maestro del juego</label>
+    <input id="nom" maxlength="30" placeholder="Nombre de la cumpleañera" value="${esc(saved?.nombre || 'Sofía')}">
+    <button class="btn alt">Crear sala</button>
+    ${saved ? `<button type="button" class="btn ghost" id="resume">Volver a mi sala ${esc(saved.code)}</button>` : ''}
+    <p class="small">El celular maestro muestra el QR y el dibujo en grande. No juega.</p>
+  </form>`;
+  document.getElementById('fj').onsubmit = e => { e.preventDefault(); const c = document.getElementById('code').value.replace(/\D/g, ''); if (c.length === 4) { history.replaceState(null, '', '?sala=' + c); startPlayer(c); } };
+  let warned = false;
+  document.getElementById('fm').onsubmit = e => { e.preventDefault(); if (saved && !warned) { warned = true; document.querySelector('#fm .btn.alt').textContent = 'Toca otra vez para crear una sala nueva'; return; } startMaster(document.getElementById('nom').value.trim() || 'la cumpleañera'); };
+  const r = document.getElementById('resume'); if (r) r.onclick = () => startMaster(null, saved);
+}
+
+// ====== MAESTRO ======
+let S = null, conns = {}, net = 'Conectando…', pTimer = null, dTimer = null, aTimer = null, hTimers = [], bTimer = null;
+const save = () => ls('dib-master', S);
+const rank = (key = 'score') => Object.entries(S.players).map(([id, p]) => ({id, ...p})).sort((a, b) => (b[key] || 0) - (a[key] || 0) || a.name.localeCompare(b.name));
+const guessers = () => Object.keys(S.players).filter(id => id !== S.drawer && S.players[id].on);
+const pname = id => S.players[id] ? S.players[id].name : '';
+
+function startMaster(nombre, resume) {
+  if (!needPeer()) return;
+  role = 'master';
+  S = resume || {code: String(1000 + Math.floor(Math.random() * 9000)), nombre, phase: 'lobby', rounds: 1, order: [], turn: -1, drawer: null, options: [], word: '', startAt: 0, endsAt: 0, guessed: {}, feed: [], used: [], rev: [], players: {}};
+  for (const p of Object.values(S.players)) p.on = false;
+  save(); history.replaceState(null, '', location.pathname);
+  openMasterPeer(); wake(); playMusic();
+  document.addEventListener('click', () => { if (role === 'master' && musicOn && music.paused) playMusic(); }, {once: true});
+  // si se recargó la página del maestro a mitad de un turno, se retoma de forma segura
+  if (S.phase === 'pick') { S.turn--; setTimeout(beginTurn, 1500); }
+  else if (S.phase === 'draw') { setTimeout(endTurn, 1500); }
+  else if ((S.phase === 'reveal' || S.phase === 'board') && !S.paused) armAuto(3000);
+  render();
+}
+
+function openMasterPeer() {
+  try { peer && peer.destroy(); } catch (e) {}
+  net = 'Conectando…';
+  peer = new Peer(PREFIX + S.code, {debug: 0});
+  peer.on('open', () => { net = 'ok'; render(); });
+  peer.on('connection', c => {
+    c.on('data', d => onMasterData(c, d));
+    c.on('close', () => { if (c.pid && conns[c.pid] === c) { delete conns[c.pid]; if (S.players[c.pid]) S.players[c.pid].on = false; checkAllGuessed(); renderSoon(); } });
+  });
+  peer.on('disconnected', () => { net = 'Reconectando…'; renderSoon(); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { net = 'Recuperando la sala…'; renderSoon(); setTimeout(openMasterPeer, 4000); }
+    else if (['network','server-error','socket-error','socket-closed'].includes(e.type)) { net = 'Sin internet, reintentando…'; renderSoon(); setTimeout(() => { try { if (peer.destroyed) openMasterPeer(); else if (peer.disconnected) peer.reconnect(); } catch (x) {} }, 3000); }
+  });
+}
+
+function relay(m, except) { for (const pid in conns) if (pid !== except) { const c = conns[pid]; if (c.open) try { c.send(m); } catch (e) {} } }
+
+function onMasterData(c, d) {
+  if (!d || typeof d !== 'object') return;
+  const fromDrawer = c.pid && c.pid === S.drawer;
+  if (d.t === 'hello') {
+    const pid = String(d.pid || '').slice(0, 40); const name = String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+    if (!pid) return;
+    let p = S.players[pid];
+    if (!p) {
+      if (!name) return c.send({t: 'err', m: 'Escribe tu nombre'});
+      if (Object.values(S.players).some(x => x.name.toLowerCase() === name.toLowerCase())) return c.send({t: 'err', m: 'Ese nombre ya lo tiene otra persona. Prueba con otro.'});
+      if (Object.keys(S.players).length >= 30) return c.send({t: 'err', m: 'La sala está llena.'});
+      p = S.players[pid] = {name, av: 0, score: 0, prev: 0, gain: 0, streak: 0, up: 0, pos: 0};
+      if (S.phase !== 'lobby' && S.phase !== 'final') S.order.push(pid); // entra a la fila para dibujar
+    }
+    const avi = Number(d.av); if (avi >= 0 && avi < AV.length) p.av = avi;
+    p.on = true; c.pid = pid;
+    if (conns[pid] && conns[pid] !== c) { try { conns[pid].close(); } catch (e) {} }
+    conns[pid] = c; save();
+    sendTo(pid);
+    if (['draw', 'reveal', 'board'].includes(S.phase)) c.send({t: 'inkall', turn: S.turn, strokes});
+    renderSoon();
+  } else if (d.t === 'pick') {
+    if (S.phase === 'pick' && fromDrawer) beginDraw(Number(d.i) || 0);
+  } else if (d.t === 'ink') {
+    if (S.phase !== 'draw' || !fromDrawer || !Array.isArray(d.pts)) return;
+    const c2 = COLORS.includes(d.c) ? d.c : COLORS[0]; const w = Math.min(60, Math.max(2, Number(d.w) || 8));
+    const pts = d.pts.slice(0, 400).map(q => [Math.min(SZ, Math.max(0, Number(q[0]) | 0)), Math.min(SZ, Math.max(0, Number(q[1]) | 0))]);
+    const sid = String(d.sid).slice(0, 20);
+    addInk(sid, c2, w, pts); relay({t: 'ink', sid, c: c2, w, pts}, c.pid);
+  } else if (d.t === 'undo') {
+    if (S.phase !== 'draw' || !fromDrawer) return;
+    undoInk(String(d.sid)); relay({t: 'undo', sid: String(d.sid)}, c.pid);
+  } else if (d.t === 'clear') {
+    if (S.phase !== 'draw' || !fromDrawer) return;
+    clearInk(); relay({t: 'clear'}, c.pid);
+  } else if (d.t === 'guess') {
+    if (S.phase !== 'draw' || fromDrawer || !S.players[c.pid] || S.guessed[c.pid]) return;
+    handleGuess(c.pid, String(d.text || '').slice(0, 40));
+  }
+}
+
+function hint() {
+  const w = S.word; const el = S.endsAt - Date.now(); const frac = 1 - Math.max(0, el) / DRAW_MS;
+  const n = (frac >= 0.5 ? 1 : 0) + (frac >= 0.75 ? 1 : 0);
+  const show = new Set(S.rev.slice(0, n));
+  return [...w].map((ch, i) => ch === ' ' ? ' ' : show.has(i) ? ch : '_').join('');
+}
+function pview(pid) {
+  const p = S.players[pid]; const r = rank(); const isD = pid === S.drawer; const dr = S.players[S.drawer];
+  const showWord = ((isD || S.guessed[pid]) && S.phase === 'draw') || ['reveal', 'board'].includes(S.phase);
+  return {t: 'state', nombre: S.nombre, phase: S.phase, turn: S.turn, total: S.order.length,
+    drawer: dr ? {name: dr.name, av: dr.av} : null, isDrawer: isD,
+    options: S.phase === 'pick' && isD ? S.options : null,
+    word: showWord ? S.word : null, hint: S.phase === 'draw' && !isD ? hint() : null,
+    left: Math.max(0, S.endsAt - Date.now()), dur: S.phase === 'pick' ? PICK_MS : DRAW_MS,
+    guessed: !!S.guessed[pid], myGain: S.guessed[pid] || 0,
+    count: {ok: Object.keys(S.guessed).length, of: guessers().length},
+    feed: S.feed.slice(-8),
+    res: S.phase === 'reveal' ? Object.entries(S.guessed).sort((a, b) => b[1] - a[1]).map(([id, pts]) => ({name: pname(id), av: S.players[id] ? S.players[id].av : 0, pts})) : null,
+    me: {av: p.av, name: p.name, score: p.score, prev: p.prev || 0, gain: p.gain || 0, streak: p.streak || 0, up: p.up || 0, pos: r.findIndex(x => x.id === pid) + 1, of: r.length},
+    top: r.slice(0, 5).map((x, i) => ({av: x.av, name: x.name, score: x.score, prev: x.prev || 0, gain: x.gain || 0, streak: x.streak || 0, up: x.up || 0, pos: i + 1}))};
+}
+function sendTo(pid) { const c = conns[pid]; if (c && c.open && S.players[pid]) { try { c.send(pview(pid)); } catch (e) {} } }
+function broadcast() { for (const pid in conns) sendTo(pid); }
+function broadcastSoon() { if (bTimer) return; bTimer = setTimeout(() => { bTimer = null; broadcast(); render(); }, 120); }
+
+function clearTimers() { clearTimeout(pTimer); clearTimeout(dTimer); clearTimeout(aTimer); hTimers.forEach(clearTimeout); hTimers = []; }
+function pickWords() {
+  let pool = WORDS.filter(w => !S.used.includes(w)); if (pool.length < 3) { S.used = []; pool = WORDS.slice(); }
+  return shuffle(pool).slice(0, 3);
+}
+function beginTurn() {
+  clearTimers();
+  let t = S.turn + 1;
+  while (t < S.order.length && !(S.players[S.order[t]] && S.players[S.order[t]].on)) t++;
+  if (t >= S.order.length) return finish();
+  S.turn = t; S.drawer = S.order[t]; S.options = pickWords(); S.word = ''; S.guessed = {}; S.feed = [];
+  S.phase = 'pick'; S.startAt = Date.now(); S.endsAt = S.startAt + PICK_MS; S.autoAt = 0; S.paused = false;
+  for (const p of Object.values(S.players)) { p.prev = p.score; p.gain = 0; }
+  clearInk(); relay({t: 'clear'});
+  pTimer = setTimeout(() => beginDraw(Math.floor(Math.random() * 3)), PICK_MS + 300);
+  save(); broadcast(); render();
+}
+function beginDraw(i) {
+  if (S.phase !== 'pick') return;
+  clearTimers();
+  S.word = S.options[i] || S.options[0]; S.used.push(S.word);
+  const idx = [...S.word].map((ch, k) => ch === ' ' ? -1 : k).filter(k => k >= 0);
+  S.rev = idx.length >= 4 ? shuffle(idx).slice(0, 2) : [];
+  S.phase = 'draw'; S.startAt = Date.now(); S.endsAt = S.startAt + DRAW_MS; S.guessed = {};
+  S.feed = [{k: 'sys', text: `${pname(S.drawer)} está dibujando…`}];
+  dTimer = setTimeout(endTurn, DRAW_MS + 300);
+  hTimers = [DRAW_MS * 0.5, DRAW_MS * 0.75].map(ms => setTimeout(() => { broadcast(); render(); }, ms + 50));
+  save(); broadcast(); render();
+}
+function handleGuess(pid, text) {
+  const g = norm(text), w = norm(S.word); if (!g) return;
+  const p = S.players[pid];
+  if ((' ' + g + ' ').includes(' ' + w + ' ') || g.replace(/ /g, '') === w.replace(/ /g, '')) {
+    const first = Object.keys(S.guessed).length === 0;
+    const frac = Math.max(0, S.endsAt - Date.now()) / DRAW_MS;
+    const pts = 100 + Math.round(200 * frac) + (first ? 50 : 0);
+    p.score += pts; p.gain += pts; S.guessed[pid] = pts;
+    const dr = S.players[S.drawer]; if (dr) { dr.score += 50; dr.gain += 50; }
+    S.feed.push({k: 'ok', text: `${av(p.av)} ${p.name} adivinó${first ? ' ¡primero!' : ''}`});
+    try { conns[pid] && conns[pid].send({t: 'toast', m: `¡Adivinaste! +${pts}`}); } catch (e) {}
+    checkAllGuessed();
+  } else {
+    if (lev(g, w) <= (w.length > 5 ? 2 : 1)) { try { conns[pid] && conns[pid].send({t: 'toast', m: '¡Casi! Estás muy cerca'}); } catch (e) {} return; }
+    S.feed.push({k: 'g', text: `${av(p.av)} ${p.name}: ${text.trim()}`});
+  }
+  if (S.feed.length > 40) S.feed = S.feed.slice(-30);
+  save(); broadcastSoon();
+}
+function checkAllGuessed() {
+  if (S.phase !== 'draw') return;
+  const gs = guessers(); if (gs.length && gs.every(id => S.guessed[id])) setTimeout(endTurn, 900);
+}
+function endTurn() {
+  if (S.phase !== 'draw' && S.phase !== 'pick') return;
+  clearTimers();
+  if (S.phase === 'pick') S.word = S.options[0];
+  const before = rank('prev'); before.forEach((x, i) => { S.players[x.id].prevPos = i + 1; });
+  for (const [id, p] of Object.entries(S.players)) {
+    if (S.guessed[id]) p.streak = (p.streak || 0) + 1; else if (id !== S.drawer) p.streak = 0;
+  }
+  rank().forEach((x, i) => { const p = S.players[x.id]; p.pos = i + 1; p.up = S.turn > 0 && p.gain > 0 && p.prevPos > p.pos ? p.prevPos - p.pos : 0; });
+  S.phase = 'reveal'; armAuto(REVEAL_MS); save(); broadcast(); render();
+}
+function finish() { clearTimers(); S.phase = 'final'; S.drawer = null; save(); broadcast(); render(); confetti(); }
+function armAuto(ms) { clearTimeout(aTimer); S.autoAt = Date.now() + ms; if (!S.paused) aTimer = setTimeout(autoStep, ms); }
+function autoStep() { if (S.phase === 'reveal') act('board'); else if (S.phase === 'board') act('next'); }
+
+function act(a, v) {
+  if (a === 'start') {
+    const ids = Object.keys(S.players).filter(id => S.players[id].on);
+    if (ids.length < 2) return;
+    S.order = []; for (let r = 0; r < S.rounds; r++) S.order.push(...shuffle(ids));
+    S.turn = -1; S.used = []; beginTurn();
+  }
+  else if (a === 'rounds') { S.rounds = Number(v) || 1; save(); render(); }
+  else if (a === 'skip') endTurn();
+  else if (a === 'board') { S.phase = 'board'; armAuto(BOARD_MS); save(); broadcast(); render(); }
+  else if (a === 'pause') {
+    S.paused = !S.paused;
+    if (S.paused) { clearTimeout(aTimer); S.rem = Math.max(1500, S.autoAt - Date.now()); S.autoAt = 0; } else armAuto(S.rem || 3000);
+    save(); render();
+  }
+  else if (a === 'next') { clearTimeout(aTimer); S.autoAt = 0; S.paused = false; beginTurn(); }
+  else if (a === 'again') {
+    clearTimers();
+    for (const p of Object.values(S.players)) Object.assign(p, {score: 0, prev: 0, gain: 0, streak: 0, up: 0, pos: 0, prevPos: 0});
+    S.phase = 'lobby'; S.turn = -1; S.order = []; S.drawer = null; clearInk(); relay({t: 'clear'}); save(); broadcast(); render();
+  }
+  else if (a === 'kick') { const c = conns[v]; delete S.players[v]; delete conns[v]; try { c && c.send({t: 'kicked'}); setTimeout(() => c && c.close(), 300); } catch (e) {} if (v === S.drawer && (S.phase === 'draw' || S.phase === 'pick')) endTurn(); save(); render(); }
+  else if (a === 'exit') { if (!exitArmed) { exitArmed = true; render(); return; } clearTimers(); try { peer.destroy(); } catch (e) {} music.pause(); mbtn.hidden = true; ls('dib-master', null); S = null; exitArmed = false; home(); }
+}
+let exitArmed = false;
+const joinUrl = () => location.origin + location.pathname + '?sala=' + S.code;
+function autoCtl(label, a) {
+  return `<p class="nextin" data-auto>${S.paused ? 'En pausa' : ''}</p>
+    <div class="auto"><button class="btn ghost" data-act="pause">${S.paused ? '▶ Seguir' : '⏸ Pausa'}</button><button class="btn alt" data-act="${a}">${label} ya</button></div>`;
+}
+const hintHTML = (h, n) => `<div class="hint" data-hint>${[...h].map(ch => ch === ' ' ? '<i></i>' : `<b>${ch === '_' ? '&nbsp;' : esc(ch)}</b>`).join('')}<small>(${n} letras)</small></div>`;
+const feedHTML = f => f.slice().reverse().map(x => `<div class="${x.k}">${esc(x.text)}</div>`).join('');
+
+function renderMaster() {
+  const np = Object.keys(S.players).length;
+  const online = Object.values(S.players).filter(p => p.on).length;
+  let h = `<div class="bar"><span class="pill">Sala <b>${esc(S.code)}</b></span><span class="pill"><span class="dot ${net === 'ok' ? '' : 'off'}"></span>${net === 'ok' ? 'En línea' : esc(net)}</span><span class="pill">${online}/${np} jugando</span></div>`;
+  const dr = S.players[S.drawer];
+  if (S.phase === 'lobby') {
+    h += `<header class="hero"><h1>¡Dibuja y adivina!</h1><p class="sub">Escanea el QR con la cámara para unirte</p></header>
+      <div class="qrbox" id="qr"></div>
+      <div class="code">${esc(S.code)}</div>
+      <div class="chips">${np ? rank().map(p => `<button class="chip ${p.on ? '' : 'off'}" data-act="kick" data-v="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}">${av(p.av)} ${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join('') : '<p class="sub">Esperando jugadores…</p>'}</div>
+      <div class="card"><b>Reglas</b>${RULES}
+        <label>¿Cuántas veces dibuja cada uno?</label>
+        <div class="seg">${[1, 2, 3].map(n => `<button class="btn ghost ${S.rounds === n ? 'on' : ''}" data-act="rounds" data-v="${n}">${n} ${n === 1 ? 'vez' : 'veces'}</button>`).join('')}</div></div>
+      <button class="btn alt" data-act="start" ${online >= 2 ? '' : 'disabled'}>${online >= 2 ? `Empezar (${online * S.rounds} turnos)` : 'Se necesitan 2 jugadores'}</button>
+      <p class="small center">Deja esta pantalla encendida. Toca un nombre para sacarlo.</p>`;
+  } else if (S.phase === 'pick') {
+    h += `<div class="bar"><span class="tag">Turno ${S.turn + 1} de ${S.order.length}</span></div>
+      <div class="verdict wait"><span class="big">${av(dr ? dr.av : 0)}</span><h2>Le toca dibujar a ${esc(pname(S.drawer))}</h2><p class="sub">Está eligiendo su palabra secreta…</p><div class="timer"><div class="ring" data-ring><span data-left></span></div></div></div>
+      <button class="btn ghost" data-act="skip">Saltar turno</button>`;
+  } else if (S.phase === 'draw') {
+    h += `<div class="bar"><span class="tag">Turno ${S.turn + 1} de ${S.order.length}</span><span class="pill">🖍 ${av(dr ? dr.av : 0)} ${esc(pname(S.drawer))}</span></div>
+      <div class="timer"><div class="ring" data-ring><span data-left></span></div>${hintHTML(hint(), S.word.replace(/ /g, '').length)}</div>
+      <div class="cvbox big" id="cvbox"></div>
+      <div class="chips">${guessers().map(id => `<span class="chip ${S.guessed[id] ? 'ok' : ''}">${av(S.players[id].av)} ${esc(S.players[id].name)}${S.guessed[id] ? ' ✔' : ''}</span>`).join('')}</div>
+      <div class="feed">${feedHTML(S.feed)}</div>
+      <button class="btn ghost" data-act="skip">Terminar turno</button>`;
+  } else if (S.phase === 'reveal') {
+    const res = Object.entries(S.guessed).sort((a, b) => b[1] - a[1]);
+    h += `<div class="bar"><span class="tag">Turno ${S.turn + 1} de ${S.order.length}</span><span class="pill">🖍 ${esc(pname(S.drawer))}</span></div>
+      <div class="word"><small>La palabra era</small>${esc(S.word)}</div>
+      <div class="cvbox" id="cvbox"></div>
+      <div class="card"><b>${res.length ? `Adivinaron ${res.length}:` : 'Nadie adivinó 😅'}</b>${res.length ? `<span>${res.map(([id, pts]) => `${av(S.players[id] ? S.players[id].av : 0)} ${esc(pname(id))} +${pts}`).join(' · ')}</span><span>${esc(pname(S.drawer))} gana +${res.length * 50} por dibujar</span>` : ''}</div>
+      ${autoCtl('Ranking', 'board')}`;
+  } else if (S.phase === 'board') {
+    const r = rank();
+    h += `<div class="bar"><span class="tag">Ranking · turno ${S.turn + 1} de ${S.order.length}</span><span class="small">👑 líder · 🔥 racha · ⬆ sube</span></div>
+      ${barsHTML(r.slice(0, 10).map((p, i) => ({...p, pos: i + 1})))}
+      ${autoCtl(S.turn + 1 < S.order.length ? 'Siguiente turno' : 'Ver ganadores', 'next')}`;
+  } else if (S.phase === 'final') {
+    const r = rank(); const [a, b, c] = r;
+    const st = (p, k, n) => p ? `<div class="step s${k}"><b>${n}</b><span class="face">${av(p.av)}</span><span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>` : '<div></div>';
+    h += `<header class="hero"><h1>¡Los mejores artistas!</h1><p class="sub">Feliz cumpleaños, ${esc(S.nombre)}</p></header>
+      <div class="podium">${st(b, 2, '2')}${st(a, 1, '1')}${st(c, 3, '3')}</div>
+      <div class="rows">${r.slice(3).map((p, i) => `<div class="row"><span>${i + 4}. ${av(p.av)} ${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join('')}</div>
+      <button class="btn alt" data-act="again">Jugar otra vez</button>`;
+  }
+  h += `<button class="btn ghost" data-act="exit" style="margin-top:auto">${exitArmed ? 'Toca de nuevo para cerrar la sala' : 'Cerrar sala'}</button>`;
+  music.volume = S.phase === 'draw' ? 0.3 : 0.5;
+  app.innerHTML = h;
+  mountCanvas();
+  const qr = document.getElementById('qr');
+  if (qr) { if (window.QRCode) new QRCode(qr, {text: joinUrl(), width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M}); else qr.textContent = joinUrl(); }
+  tick();
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || role !== 'master') return;
+  const a = b.dataset.act; if (a !== 'exit') exitArmed = false;
+  act(a, b.dataset.v);
+});
+
+// ====== JUGADOR ======
+let V = null, me = {pending: false}, pnet = '', joinErr = '', endLocal = 0, dialAt = 0, lastKey = '', lastTurn = null;
+function startPlayer(code) {
+  if (!needPeer()) return;
+  role = 'player'; V = null; joinErr = '';
+  const saved = ls('dib-p-' + code);
+  me = {code, pid: saved?.pid || rid(), name: saved?.name || '', av: saved?.av ?? Math.floor(Math.random() * AV.length), joined: !!saved?.joined, pending: false, conn: null};
+  if (me.joined) connect(); else render();
+}
+function connect() {
+  pnet = 'Conectando con la sala…'; render();
+  if (peer && !peer.destroyed) return dial();
+  peer = new Peer({debug: 0});
+  peer.on('open', dial);
+  peer.on('disconnected', () => setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500));
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') { pnet = 'No encuentro la sala ' + me.code + '. ¿El teléfono maestro tiene la pantalla encendida?'; render(); }
+    else if (['network','server-error','socket-error','socket-closed'].includes(e.type)) { pnet = 'Sin internet, reintentando…'; render(); }
+  });
+}
+const savePlayer = joined => ls('dib-p-' + me.code, {pid: me.pid, name: me.name, av: me.av, joined});
+function dial() {
+  if (!peer || !peer.open) return;
+  if (me.conn && me.conn.open) { me.conn.send({t: 'hello', pid: me.pid, name: me.name, av: me.av}); return; }
+  if (me.conn && Date.now() - dialAt < 6000) return;
+  try { me.conn && me.conn.close(); } catch (e) {}
+  dialAt = Date.now();
+  const c = peer.connect(PREFIX + me.code, {reliable: true}); me.conn = c;
+  c.on('open', () => { c.send({t: 'hello', pid: me.pid, name: me.name, av: me.av}); });
+  c.on('data', d => {
+    if (!d || typeof d !== 'object') return;
+    if (d.t === 'state') {
+      const prev = V; V = d; pnet = ''; endLocal = Date.now() + d.left;
+      if (!me.joined) { me.joined = true; me.pending = false; savePlayer(true); }
+      if (lastTurn !== null && d.turn !== lastTurn) { clearInk(); mySids = []; }
+      lastTurn = d.turn;
+      if (d.phase === 'final' && (!prev || prev.phase !== 'final')) confetti();
+      if (d.phase === 'pick' && d.isDrawer && (!prev || prev.phase !== 'pick') && navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch (e) {}
+      render();
+    } else if (d.t === 'ink') addInk(d.sid, d.c, d.w, d.pts);
+    else if (d.t === 'undo') undoInk(d.sid);
+    else if (d.t === 'clear') clearInk();
+    else if (d.t === 'inkall') { strokes = d.strokes || []; lastTurn = d.turn; redraw(); }
+    else if (d.t === 'toast') { toast(d.m); if (navigator.vibrate) try { navigator.vibrate(50); } catch (e) {} }
+    else if (d.t === 'err') { joinErr = d.m; me.joined = false; me.pending = false; V = null; pnet = ''; savePlayer(false); render(); }
+    else if (d.t === 'kicked') { ls('dib-p-' + me.code, null); try { peer.destroy(); } catch (e) {} home('El maestro te sacó de la sala.'); }
+  });
+  c.on('close', () => { if (me.conn === c) { me.conn = null; if (role === 'player' && (me.joined || me.pending)) { pnet = 'Reconectando…'; render(); } } });
+}
+setInterval(() => { if (role === 'player' && (me.joined || me.pending) && peer && peer.open && !(me.conn && me.conn.open)) dial(); }, 2500);
+
+function renderPlayer() {
+  canDraw = !!(V && V.phase === 'draw' && V.isDrawer);
+  const top = `<div class="bar"><span class="pill">Sala <b>${esc(me.code)}</b></span>${me.joined && me.name ? `<span class="pill">${av(V ? V.me.av : me.av)} ${esc(me.name)}</span>` : ''}${V ? `<span class="pill" data-score>${fmt(V.me.score)} pts</span>` : ''}</div>`;
+  if (!me.joined && me.pending) { lastKey = ''; app.innerHTML = top + `<div class="spin"></div><p class="center sub">${esc(pnet || 'Entrando…')}</p>`; return; }
+  if (!me.joined) {
+    lastKey = '';
+    app.innerHTML = top + `<header class="hero"><h1>¡Dibuja y adivina!</h1><p class="sub">Elige tu avatar y escribe tu nombre</p></header>
+      ${joinErr ? `<div class="err">${esc(joinErr)}</div>` : ''}
+      <form class="card" id="fn"><label>Tu avatar</label><div class="avs">${AV.map((a, i) => `<button type="button" class="av ${i === me.av ? 'sel' : ''}" data-av="${i}" aria-label="Avatar ${i + 1}">${a}</button>`).join('')}</div>
+      <label for="nm">Tu nombre</label><input id="nm" maxlength="18" autocomplete="nickname" value="${esc(me.name)}" placeholder="Como te dicen"><button class="btn">¡Listo!</button></form>
+      <div class="card"><b>Cómo se juega</b>${RULES}</div>
+      ${pnet ? `<p class="center sub">${esc(pnet)}</p>` : ''}`;
+    document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { me.av = Number(b.dataset.av); document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('sel', x === b)); });
+    document.getElementById('fn').onsubmit = e => { e.preventDefault(); const n = document.getElementById('nm').value.replace(/\s+/g, ' ').trim(); if (!n) return; me.name = n; joinErr = ''; me.pending = true; savePlayer(false); connect(); };
+    return;
+  }
+  if (!V) { lastKey = ''; app.innerHTML = top + `<div class="spin"></div><p class="center sub">${esc(pnet || 'Conectando…')}</p>`; return; }
+
+  // En la fase de dibujo, solo se actualizan partes de la pantalla para no borrar lo que estás escribiendo
+  const key = [V.phase, V.turn, V.isDrawer, V.guessed].join('|');
+  if (key === lastKey && V.phase === 'draw') { patchDraw(); return; }
+  lastKey = key;
+  const dr = V.drawer || {name: '', av: 0};
+  let h = top + (pnet ? `<p class="center small">${esc(pnet)}</p>` : '');
+  if (V.phase === 'lobby') {
+    h += `<header class="hero"><span class="big">${av(V.me.av)}</span><h1>¡Estás dentro, ${esc(V.me.name)}!</h1><p class="sub">Espera a que el maestro empiece. Deja la pantalla encendida.</p></header>
+      <div class="card"><b>Cómo se juega</b>${RULES}</div>`;
+  } else if (V.phase === 'pick') {
+    if (V.isDrawer) h += `<div class="verdict wait"><h2>¡Te toca dibujar!</h2><p class="sub">Elige una palabra. Nadie más la verá.</p><div class="timer"><div class="ring" data-ring><span data-left></span></div></div></div>
+      <div class="picks">${V.options.map((w, i) => `<button class="btn alt" data-pick="${i}">${esc(w)}</button>`).join('')}</div>`;
+    else h += `<div class="verdict wait"><span class="big">${av(dr.av)}</span><h2>Le toca dibujar a ${esc(dr.name)}</h2><p class="sub">Está eligiendo qué dibujar… prepárate para adivinar</p></div>`;
+  } else if (V.phase === 'draw') {
+    if (V.isDrawer) {
+      h += `<div class="word"><small>Dibuja</small>${esc(V.word)}</div>
+        <div class="bar"><div class="timer"><div class="ring" data-ring><span data-left></span></div></div><span class="pill" data-count>${V.count.ok}/${V.count.of} adivinaron</span></div>
+        <div class="cvbox" id="cvbox"></div>
+        <div class="tools">${COLORS.map(c => `<button class="sw ${pen.c === c ? 'sel' : ''}" data-color="${c}" style="background:${c}" aria-label="${c === '#ffffff' ? 'Goma' : 'Color'}"></button>`).join('')}</div>
+        <div class="tools">${[[5, 'Fino'], [10, 'Medio'], [22, 'Grueso']].map(([w, l]) => `<button class="tb ${pen.w === w ? 'sel' : ''}" data-size="${w}" aria-label="${l}"><span class="d" style="width:${Math.max(5, w / 1.5)}px;height:${Math.max(5, w / 1.5)}px"></span></button>`).join('')}
+          <button class="tb" data-tool="undo">↶ Deshacer</button><button class="tb" data-tool="clear">Borrar todo</button></div>
+        <div class="feed" data-feed>${feedHTML(V.feed)}</div>`;
+    } else if (V.guessed) {
+      h += `<div class="verdict good"><h2>¡Adivinaste! +${fmt(V.myGain)}</h2><p class="sub">Era: ${esc(V.word || '')}</p></div>
+        <div class="bar"><span class="pill">🖍 ${av(dr.av)} ${esc(dr.name)}</span><div class="timer"><div class="ring" data-ring><span data-left></span></div></div></div>
+        <div class="cvbox" id="cvbox"></div><div class="feed" data-feed>${feedHTML(V.feed)}</div>`;
+    } else {
+      h += `<div class="bar"><span class="pill">🖍 ${av(dr.av)} ${esc(dr.name)} dibuja</span><span class="pill" data-count>${V.count.ok}/${V.count.of} adivinaron</span></div>
+        <div class="timer"><div class="ring" data-ring><span data-left></span></div><div data-hintbox>${hintHTML(V.hint, V.hint.replace(/ /g, '').length)}</div></div>
+        <div class="cvbox" id="cvbox"></div>
+        <form class="guess" id="fg"><input id="gs" maxlength="40" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="¿Qué es?"><button class="btn">Enviar</button></form>
+        <div class="feed" data-feed>${feedHTML(V.feed)}</div>`;
+    }
+  } else if (V.phase === 'reveal') {
+    const mine = V.isDrawer ? V.res.length * 50 : V.myGain;
+    h += `<div class="word"><small>La palabra era</small>${esc(V.word)}</div>
+      <div class="verdict ${mine ? 'good' : 'wait'}"><h2>${V.isDrawer ? (V.res.length ? `¡${V.res.length} adivinaron tu dibujo!` : 'Nadie adivinó tu dibujo 😅') : V.myGain ? '¡Bien!' : 'Esta vez no fue'}</h2>${mine ? `<span class="big">+${fmt(mine)}</span>` : ''}</div>
+      <div class="cvbox" id="cvbox"></div>
+      <p class="center sub">Vas en el puesto <b>${V.me.pos}</b> de ${V.me.of} ${badges(V.me)}</p>`;
+  } else if (V.phase === 'board') {
+    const list = V.top.slice(); if (V.me.pos > list.length) list.push({...V.me});
+    h += `<div class="verdict wait"><p class="sub">Tu puesto</p><span class="big">${V.me.pos}º</span><p>de ${V.me.of} · ${fmt(V.me.score)} puntos ${badges(V.me)}</p></div>${barsHTML(list, V.me.name)}`;
+  } else if (V.phase === 'final') {
+    h += `<header class="hero"><span class="big">${av(V.me.av)}</span><h1>${V.me.pos === 1 ? '¡Ganaste! Eres el mejor artista' : `Terminaste en el puesto ${V.me.pos}º`}</h1><p class="sub">${fmt(V.me.score)} puntos · ${V.me.of} jugadores</p></header>
+      ${barsHTML(V.top, V.me.name)}<p class="center sub">¡Feliz cumpleaños, ${esc(V.nombre)}!</p>`;
+  }
+  app.innerHTML = h;
+  mountCanvas();
+  const fg = document.getElementById('fg');
+  if (fg) fg.onsubmit = e => { e.preventDefault(); const i = document.getElementById('gs'); const t = i.value.trim(); if (!t) return; if (me.conn && me.conn.open) me.conn.send({t: 'guess', text: t}); else toast('Sin conexión, reintentando…'); i.value = ''; i.focus(); };
+  tick();
+}
+function patchDraw() {
+  const f = document.querySelector('[data-feed]'); if (f) f.innerHTML = feedHTML(V.feed);
+  const c = document.querySelector('[data-count]'); if (c) c.textContent = `${V.count.ok}/${V.count.of} adivinaron`;
+  const hb = document.querySelector('[data-hintbox]'); if (hb && V.hint) hb.innerHTML = hintHTML(V.hint, V.hint.replace(/ /g, '').length);
+  const sc = document.querySelector('[data-score]'); if (sc) sc.textContent = fmt(V.me.score) + ' pts';
+}
+app.addEventListener('click', e => {
+  if (role !== 'player' || !V) return;
+  const pk = e.target.closest('[data-pick]');
+  if (pk && V.phase === 'pick' && V.isDrawer) { if (me.conn && me.conn.open) me.conn.send({t: 'pick', i: Number(pk.dataset.pick)}); pk.textContent = '¡Listo!'; return; }
+  const col = e.target.closest('[data-color]');
+  if (col) { pen.c = col.dataset.color; document.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('sel', x === col)); return; }
+  const sz = e.target.closest('[data-size]');
+  if (sz) { pen.w = Number(sz.dataset.size); if (pen.c === '#ffffff') pen.c = COLORS[0]; document.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('sel', x === sz)); document.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('sel', x.dataset.color === pen.c)); return; }
+  const tl = e.target.closest('[data-tool]');
+  if (tl && canDraw) {
+    if (tl.dataset.tool === 'undo') { const sid = mySids.pop(); if (sid) { undoInk(sid); sendInk({t: 'undo', sid}); } }
+    else if (tl.dataset.tool === 'clear') {
+      if (tl.dataset.armed) { clearInk(); mySids = []; sendInk({t: 'clear'}); tl.textContent = 'Borrar todo'; delete tl.dataset.armed; }
+      else { tl.dataset.armed = '1'; tl.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (tl.isConnected) { tl.textContent = 'Borrar todo'; delete tl.dataset.armed; } }, 2500); }
+    }
+  }
+});
+
+// ====== temporizadores en pantalla ======
+function tick() {
+  const na = document.querySelector('[data-auto]');
+  if (na && role === 'master' && S && !S.paused && S.autoAt) na.textContent = 'Sigue solo en ' + Math.max(0, Math.ceil((S.autoAt - Date.now()) / 1000)) + ' s';
+  const end = role === 'master' ? (S && S.endsAt) : endLocal;
+  const D = role === 'master' ? (S && S.phase === 'pick' ? PICK_MS : DRAW_MS) : (V && V.dur) || DRAW_MS;
+  const left = Math.max(0, (end || 0) - Date.now());
+  const el = document.querySelector('[data-left]'); const ring = document.querySelector('[data-ring]');
+  if (el) el.textContent = Math.ceil(left / 1000);
+  if (ring) ring.style.setProperty('--p', Math.min(1, left / D).toFixed(3));
+}
+setInterval(tick, 250);
+
+// ====== arranque ======
+const sala = (new URLSearchParams(location.search).get('sala') || '').replace(/\D/g, '').slice(0, 4);
+if (sala.length === 4) startPlayer(sala);
+else { const saved = ls('dib-master'); if (saved && saved.phase !== 'lobby' && saved.phase !== 'final') startMaster(null, saved); else home(); }
+}
+</script>
+</body>
+</html>
