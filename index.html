@@ -110,10 +110,6 @@ h3{font-size:22px;letter-spacing:.01em}
 .sorteo .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
 .sorteo h2 em{font-style:normal;color:var(--accent)}
 .sorteo ol{margin:16px 0 0;padding-left:22px;color:var(--muted)}.sorteo ol li{margin:6px 0}.sorteo ol b{color:var(--ink)}
-.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 20px}
-.cd div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 6px;text-align:center}
-.cd b{display:block;font:700 clamp(30px,4vw,44px)/1 var(--cond);color:var(--accent);font-variant-numeric:tabular-nums}
-.cd span{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .sorteo .box2{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px}
 .sorteo .btn.pri{width:100%;justify-content:center;font-size:18px;padding:15px 20px}
 .sorteo .btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
@@ -229,9 +225,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
       <p style="margin:16px 0 0"><a href="sorteo.html">Leer las bases del sorteo</a></p>
     </div>
     <div class="box2" id="sorteo-box">
-      <div class="cd" id="cd" aria-live="off"><div><b id="cd-d">0</b><span>días</span></div><div><b id="cd-h">00</b><span>horas</span></div><div><b id="cd-m">00</b><span>min</span></div><div><b id="cd-s">00</b><span>seg</span></div></div>
-      <a class="btn pri" id="sorteo-btn" href="https://docs.google.com/forms/d/e/1FAIpQLScIH-mSD2LsIOQIY5oWoM_wyA_ZmOhKyNiRiiuLrl3ZRrHByQ/viewform" target="_blank" rel="noopener">Participar en el sorteo</a>
-      <p class="small" id="sorteo-note">Inscripciones abiertas hasta el lunes 30 de noviembre, 23:59 (hora de Chile).</p>
+      <a class="btn pri" id="sorteo-btn" aria-disabled="true">Inscripciones cerradas</a>
+      <p class="small" id="sorteo-note">El sorteo se realiza el martes 1 de diciembre. Los ganadores aparecerán aquí.</p>
       <div id="ganadores" hidden><h3 style="margin:0 0 12px">Ganadores</h3><ul class="ganadores" id="ganadores-lista"></ul><p class="small">Los contactamos por correo o WhatsApp para entregar su licencia.</p></div>
     </div>
   </div>
@@ -429,17 +424,6 @@ let x0=null;C.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passiv
 go(0);restart()})();
 (()=>{const els=document.querySelectorAll('.feat,.nov,.cell,.plan,.head');els.forEach(e=>e.classList.add('reveal'));if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>io.observe(e))})();
-</script>
-<script>
-(()=>{/* Sorteo: completar FORM y GANADORES */
-const FIN=new Date('2026-12-01T02:59:59Z'),FORM=document.getElementById('sorteo-btn').getAttribute('href'),GANADORES=[];
-const $=i=>document.getElementById(i),btn=$('sorteo-btn'),note=$('sorteo-note');
-if(GANADORES.length){$('cd').hidden=true;btn.hidden=true;note.hidden=true;$('ganadores').hidden=false;$('ganadores-lista').innerHTML=GANADORES.map(g=>'<li>'+g+'</li>').join('');return}
-if(!/^https:/.test(FORM)){btn.setAttribute('aria-disabled','true');btn.removeAttribute('href');btn.textContent='Inscripciones muy pronto'}
-const p=n=>String(n).padStart(2,'0');
-function tick(){const ms=FIN-Date.now();if(ms<=0){$('cd').hidden=true;btn.setAttribute('aria-disabled','true');btn.removeAttribute('href');btn.textContent='Inscripciones cerradas';note.textContent='El sorteo se realiza el martes 1 de diciembre. Los ganadores aparecerán aquí.';return}
-const s=Math.floor(ms/1000);$('cd-d').textContent=Math.floor(s/86400);$('cd-h').textContent=p(Math.floor(s%86400/3600));$('cd-m').textContent=p(Math.floor(s%3600/60));$('cd-s').textContent=p(s%60);setTimeout(tick,1000)}
-tick()})();
 </script>
 </body>
 </html>
