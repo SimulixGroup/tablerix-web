@@ -12,193 +12,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<style>
-:root{
-  --bg:#15191c;--bg2:#1b2024;--card:#20262b;--line:#323a41;--ink:#eef0f1;--muted:#a3adb5;
-  --accent:#f0a826;--accent-ink:#1e1400;--brand:#e8652e;--edu:#4fb3e8;color-scheme:dark;
-  --sans:"Barlow","Segoe UI",system-ui,sans-serif;--cond:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--sans)}
-img,video{max-width:100%;height:auto;display:block}
-a{color:var(--accent)}
-.wrap{max-width:1160px;margin:0 auto;padding-inline:20px}
-h1,h2,h3{font-family:var(--cond);font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
-h2{font-size:clamp(30px,4vw,44px)}
-h3{font-size:22px;letter-spacing:.01em}
-.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
-.muted{color:var(--muted)}
-
-/* barra superior */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(21,25,28,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.brand img{width:34px;height:34px}
-.brand b{font:800 26px/1 var(--sans);letter-spacing:-.01em}.brand b em{font-style:normal;color:var(--accent)}
-.nav{display:flex;gap:22px;margin-left:auto}
-.nav a{color:var(--muted);text-decoration:none;font-weight:500}.nav a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;font:600 16px var(--sans);padding:12px 20px;border-radius:9px;text-decoration:none;border:1px solid transparent;cursor:pointer}
-.btn.pri{background:var(--accent);color:var(--accent-ink)}.btn.pri:hover{filter:brightness(1.07)}
-.btn.sec{border-color:var(--line);color:var(--ink);background:transparent}.btn.sec:hover{border-color:var(--muted)}
-.top .btn{padding:9px 16px;font-size:15px}
-@media (max-width:820px){.nav{display:none}.top .btn{margin-left:auto}}
-@media (max-width:480px){.top .long{display:none}.top .btn{padding:8px 12px}}
-
-/* portada */
-.hero{padding-block:72px 40px;background:radial-gradient(1200px 500px at 70% -10%,rgba(240,168,38,.13),transparent 60%)}
-.hero .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center}
-.hero h1{font-size:clamp(40px,6vw,68px)}
-.hero h1 em{font-style:normal;color:var(--accent)}
-.hero p.lead{font-size:20px;color:var(--muted);margin:18px 0 26px;max-width:34ch}
-.actions{display:flex;flex-wrap:wrap;gap:12px}
-.beta{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--accent);border-radius:10px;padding:6px 12px 6px 6px;margin-bottom:22px;font:600 15px var(--sans)}
-.beta span{background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--cond);letter-spacing:.06em;padding:6px 8px;border-radius:6px}
-.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);background:var(--bg2)}
-.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;color:var(--muted);font-size:15px}
-.facts b{color:var(--ink);font-weight:600}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:44px}}
-
-/* carrusel de portada */
-.car{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);background:var(--bg2);aspect-ratio:5/3}
-.car-track{display:flex;height:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
-.car-slide{flex:0 0 100%;position:relative;margin:0;height:100%}
-.car-slide img{width:100%;height:100%;object-fit:cover;object-position:center}
-.car-slide figcaption{position:absolute;left:14px;bottom:14px;right:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;opacity:0;transform:translateY(10px);transition:opacity .5s .35s,transform .5s .35s}
-.car-slide.on figcaption{opacity:1;transform:none}
-.car-slide figcaption b{background:rgba(15,18,20,.86);color:#eef0f1;font:600 15px/1.3 var(--sans);padding:8px 12px;border-radius:8px;backdrop-filter:blur(6px)}
-.car-slide figcaption span{background:var(--accent);color:var(--accent-ink);font:700 12px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:7px 8px;border-radius:6px}
-.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,18,20,.7);color:#fff;font:600 20px/1 var(--sans);cursor:pointer;opacity:0;transition:opacity .25s}
-.car:hover .car-btn,.car-btn:focus-visible{opacity:1}
-.car-prev{left:10px}.car-next{right:10px}
-.car-dots{position:absolute;top:12px;right:12px;display:flex;gap:6px}
-.car-dots button{width:8px;height:8px;padding:0;border-radius:99px;border:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s,background .3s}
-.car-dots button[aria-current="true"]{width:22px;background:var(--accent)}
-.car-bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0}
-.car.run .car-bar{animation:carbar var(--car-t,5s) linear}
-@keyframes carbar{from{width:0}to{width:100%}}
-@media (hover:none){.car-btn{opacity:.85}}
-@media (max-width:480px){.car-slide figcaption b{font-size:13px;padding:6px 9px}}
-/* aparición suave al bajar */
-.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
-.js .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.car-track,.car-slide figcaption,.js .reveal{transition:none}.js .reveal{opacity:1;transform:none}.car.run .car-bar{animation:none}}
-/* cinta de versión */
-.tick{background:var(--accent);color:var(--accent-ink);overflow:hidden;white-space:nowrap;border-top:1px solid rgba(0,0,0,.15)}
-.tick a{color:inherit;text-decoration:none;display:block}
-.tick-in{display:inline-flex;animation:tick 38s linear infinite}
-.tick:hover .tick-in{animation-play-state:paused}
-.tick-in span{display:inline-flex;align-items:center;gap:10px;padding:7px 0;font:600 14px/1.2 var(--sans)}
-.tick-in span::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55;margin:0 22px}
-.tick-in b{font:700 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-ink);color:var(--accent);padding:4px 7px;border-radius:5px}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* portada con plano milimetrado en movimiento */
-.hero{position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-40px;background-image:linear-gradient(rgba(240,168,38,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(240,168,38,.07) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(900px 500px at 70% 40%,#000,transparent 75%);-webkit-mask-image:radial-gradient(900px 500px at 70% 40%,#000,transparent 75%);animation:grid 18s linear infinite;pointer-events:none}
-.hero .wrap{position:relative}
-@keyframes grid{to{transform:translate(40px,40px)}}
-/* acercamiento lento de la imagen activa */
-.car-slide img{transform:scale(1);transition:transform 6s ease-out}
-.car-slide.on img{transform:scale(1.06)}
-/* botón comprar con brillo */
-.hero .btn.pri{position:relative;overflow:hidden}
-.hero .btn.pri::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
-@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
-@media (prefers-reduced-motion:reduce){.tick-in,.hero::before,.hero .btn.pri::after{animation:none}.car-slide img,.car-slide.on img{transition:none;transform:none}.tick-in{white-space:normal}}
-section{padding-block:76px}
-.alt{background:var(--bg2);border-block:1px solid var(--line)}
-.head{max-width:720px;margin-bottom:36px}
-.head p{color:var(--muted);margin:14px 0 0}
-
-/* video */
-.video{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;max-width:100%}
-.video video{width:100%;height:100%}
-
-/* funciones */
-.feats{display:grid;gap:56px}
-.feat{display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:center}
-.feat:nth-child(even){grid-template-columns:1.4fr 1fr}
-.feat:nth-child(even) .txt{order:2}
-.feat .txt{min-width:0}
-.feat ul{margin:14px 0 0;padding-left:20px;color:var(--muted)}
-.feat li{margin:4px 0}
-.tag{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin-bottom:12px}
-@media (max-width:820px){.feat,.feat:nth-child(even){grid-template-columns:1fr}.feat:nth-child(even) .txt{order:0}}
-
-/* más funciones */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.cell h3{font-size:20px;margin-bottom:6px}
-.cell p{margin:0;color:var(--muted);font-size:15.5px}
-.novs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.nov{margin:0}.nov .shot{margin:0 0 14px}.nov img{display:block;width:100%;height:auto}.nov h3{font-size:20px;margin:0 0 6px}.nov .est{display:inline-block;background:var(--accent);color:var(--accent-ink);font:700 12px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:6px;margin:0 0 10px}.nov .est.ya{background:none;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.nov p{margin:0;color:var(--muted);font-size:15.5px}.novlist{margin:36px 0 0;padding-left:20px;color:var(--muted);columns:2;column-gap:40px}.novlist li{margin:4px 0;break-inside:avoid}
-@media (max-width:820px){.novs{grid-template-columns:1fr}.novlist{columns:1}}
-
-/* tiktok */
-.tks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:860px}
-.tk{color:var(--ink);text-decoration:none;display:block}
-.tk .shot{aspect-ratio:9/16;margin:0 0 12px;transition:border-color .2s}.tk:hover .shot,.tk:focus-visible .shot{border-color:var(--accent)}
-.tk img{width:100%;height:100%;object-fit:cover}
-.tk b{display:block;font:700 20px/1.15 var(--cond)}.tk span{color:var(--muted);font-size:15px}
-@media (max-width:640px){.tks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px}.tk{flex:0 0 62%;scroll-snap-align:start}}
-
-/* planes */
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;border-top:4px solid var(--accent)}
-.plan.edu{border-top-color:var(--edu)}
-.plan h3{font-size:30px}
-.plan .who{color:var(--muted);margin:6px 0 16px}
-.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.plan li{padding-left:28px;position:relative}
-.plan li::before{content:"";position:absolute;left:2px;top:.45em;width:14px;height:8px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-45deg)}
-.plan.edu li::before{border-color:var(--edu)}
-.plan .sub{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);color:var(--muted);font-size:15.5px}
-.note{margin-top:20px;color:var(--muted);font-size:15.5px}
-@media (max-width:820px){.plans{grid-template-columns:1fr}}
-
-/* requisitos y preguntas */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
-@media (max-width:820px){.two{grid-template-columns:1fr}}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
-dt{color:var(--muted)}dd{margin:0}
-details{border-bottom:1px solid var(--line);padding:14px 0}
-summary{cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
-summary::before{content:"+";display:inline-block;width:22px;color:var(--accent);font-weight:700}
-details[open] summary::before{content:"–"}
-details p{margin:8px 0 0 22px;color:var(--muted)}
-
-/* contacto */
-.cta{text-align:center}
-.cta .box{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:40px 28px}
-.cta p{color:var(--muted);margin:14px auto 24px;max-width:52ch}
-.mail{font:600 20px var(--sans);user-select:all}
-
-footer{padding-block:36px;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
-</style>
+<link rel="stylesheet" href="estilo.css?v=1">
+<script>/* enlaces antiguos de la página única */(()=>{const m={'novedades':'novedades.html','novedades-1-23':'novedades.html','video':'videos.html','tiktok':'videos.html#tiktok','funciones':'funciones.html','cotizar':'funciones.html#cotizar','temas':'funciones.html#colores','versiones':'comprar.html#versiones','comprar':'comprar.html','requisitos':'ayuda.html#requisitos','preguntas':'ayuda.html','contacto':'ayuda.html#contacto'}[location.hash.slice(1)];if(m)location.replace(m)})()</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#inicio" aria-label="Tablerix, inicio"><img src="img/logo.svg" alt=""><b>Tabler<em>ix</em></b></a>
-    <nav class="nav" aria-label="Secciones">
-      <a href="#novedades">Novedades</a><a href="#funciones">Funciones</a><a href="#tiktok">TikTok</a><a href="#comprar">Comprar</a><a href="#versiones">Versiones</a><a href="#requisitos">Requisitos</a><a href="#preguntas">Preguntas</a>
+    <a class="brand" href="index.html" aria-label="Tablerix, inicio"><img src="img/logo.svg" alt=""><b>Tabler<em>ix</em></b></a>
+    <nav class="nav" aria-label="Páginas">
+      <a class="ini" href="index.html" aria-current="page">Inicio</a><a href="novedades.html">Novedades</a><a href="funciones.html">Funciones</a><a href="videos.html">Videos</a><a href="comprar.html">Comprar</a><a href="ayuda.html">Ayuda</a>
     </nav>
-    </div>
-<div class="tick" aria-label="Tablerix 1.23.1 ya está disponible"><a href="#novedades"><div class="tick-in" aria-hidden="true"><span><b>Disponible</b>Tablerix 1.23.1 ya está disponible</span><span>Empalme monofásico en poste metálico</span><span><b>Próximamente</b>1.25: tablero domiciliario a medida y contactores nuevos</span><span>Relés inteligentes de 6 y 16 entradas</span><span>Control de temperatura con PT100 y transmisor 0-10 V</span><span>Empalme monofásico armado en fachada</span><span>Sistema fotovoltaico con inversor y batería</span><span>Sección del conductor recomendada según la protección</span><span>Cotización sin marcas comerciales</span><span>Actualiza desde Ayuda › Buscar actualizaciones</span><span><b>Disponible</b>Tablerix 1.23.1 ya está disponible</span><span>Empalme monofásico en poste metálico</span><span><b>Próximamente</b>1.25: tablero domiciliario a medida y contactores nuevos</span><span>Relés inteligentes de 6 y 16 entradas</span><span>Control de temperatura con PT100 y transmisor 0-10 V</span><span>Empalme monofásico armado en fachada</span><span>Sistema fotovoltaico con inversor y batería</span><span>Sección del conductor recomendada según la protección</span><span>Cotización sin marcas comerciales</span><span>Actualiza desde Ayuda › Buscar actualizaciones</span></div></a></div>
+  </div>
+<div class="tick" aria-label="Tablerix 1.23.1 ya está disponible"><a href="novedades.html"><div class="tick-in" aria-hidden="true"><span><b>Disponible</b>Tablerix 1.23.1 ya está disponible</span><span>Empalme monofásico en poste metálico</span><span><b>Próximamente</b>1.25: tablero domiciliario a medida y contactores nuevos</span><span>Relés inteligentes de 6 y 16 entradas</span><span>Control de temperatura con PT100 y transmisor 0-10 V</span><span>Empalme monofásico armado en fachada</span><span>Sistema fotovoltaico con inversor y batería</span><span>Sección del conductor recomendada según la protección</span><span>Cotización sin marcas comerciales</span><span>Actualiza desde Ayuda › Buscar actualizaciones</span><span><b>Disponible</b>Tablerix 1.23.1 ya está disponible</span><span>Empalme monofásico en poste metálico</span><span><b>Próximamente</b>1.25: tablero domiciliario a medida y contactores nuevos</span><span>Relés inteligentes de 6 y 16 entradas</span><span>Control de temperatura con PT100 y transmisor 0-10 V</span><span>Empalme monofásico armado en fachada</span><span>Sistema fotovoltaico con inversor y batería</span><span>Sección del conductor recomendada según la protección</span><span>Cotización sin marcas comerciales</span><span>Actualiza desde Ayuda › Buscar actualizaciones</span></div></a></div>
 </header>
 
-<main id="inicio">
+<main>
 <section class="hero">
   <div class="wrap">
     <div>
       <div class="beta"><span>BETA</span>Versión BETA · En desarrollo</div>
-      <p style="margin:-8px 0 18px"><a href="#novedades" style="font-weight:600;text-decoration:none">Lo nuevo: empalme en poste y lo que viene en la 1.25 →</a></p>
+      <p style="margin:-8px 0 18px"><a href="novedades.html" style="font-weight:600;text-decoration:none">Lo nuevo: empalme en poste y lo que viene en la 1.25 →</a></p>
       <h1>Diseña, cablea y simula tableros eléctricos <em>a escala real</em>.</h1>
       <p class="lead">Arma el tablero pieza por pieza, peina los cables por las canaletas y prueba el PLC con sensores y motores antes de tocar un solo cable.</p>
       <div class="actions">
-        <a class="btn pri" href="#comprar">Comprar Tablerix Pro</a>
-        <a class="btn sec" href="#video">Ver el video</a>
+        <a class="btn pri" href="comprar.html">Comprar Tablerix Pro</a>
+        <a class="btn sec" href="videos.html">Ver el video</a>
       </div>
       <div class="facts"><span><b>DS N°8</b> y pliegos RIC</span><span><b>Escala 1:1</b> en mm</span><span><b>Windows</b> · funciona sin internet</span></div>
     </div>
@@ -206,196 +46,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   </div>
 </section>
 
-<section id="novedades">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Últimas mejoras</p><h2>Empalme en poste, tableros domiciliarios y contactores nuevos</h2><p>El empalme en poste ya está en la versión que puedes descargar. El resto llega con la versión 1.25.</p></div>
-    <div class="novs">
-      <figure class="nov"><div class="shot"><img src="img/nov-poste.jpg" width="1600" height="960" loading="lazy" alt="Caja de empalme en poste metálico con medidor, automático y ductos que entran por abajo."></div><figcaption><span class="est ya">Disponible</span><h3>Empalme monofásico en poste metálico</h3><p>Poste de 6 m con su fundación, acometida, caja con medidor y automático, y puesta a tierra. Se arma pieza a pieza.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-contactor.jpg" width="1600" height="960" loading="lazy" alt="Contactor KM1 con relé térmico F1 acoplado sobre riel DIN, con botones de reposición y parada."></div><figcaption><span class="est">Próximamente · 1.25</span><h3>Contactor y relé térmico</h3><p>Con la apariencia de los aparatos reales: bornes en su lugar, indicador de marcha, ajuste de corriente y botones de reposición y parada.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-domiciliario.jpg" width="1600" height="960" loading="lazy" alt="Tableros domiciliarios plástico y metálico abiertos, con diferencial, automáticos y barras de neutro y tierra."></div><figcaption><span class="est">Próximamente · 1.25</span><h3>Tablero domiciliario a la medida</h3><p>Elige filas y módulos por fila, de 4 a 72 polos, en plástico o metálico. «Ajustar a lo montado» calcula el tamaño y deja un 25 % de reserva.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-domiciliario-cerrado.jpg" width="1600" height="960" loading="lazy" alt="Los mismos tableros cerrados: módulos rotulados, tapas ciegas y visores ahumados."></div><figcaption><span class="est">Próximamente · 1.25</span><h3>Tablero cerrado, como queda en obra</h3><p>Al cerrarlo se ven solo los módulos, con el rótulo de cada circuito, las tapas ciegas y el visor ahumado.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-ductos.jpg" width="1600" height="960" loading="lazy" alt="Conduit seleccionado en la fachada de un empalme, con su largo editable en el panel de propiedades."></div><figcaption><span class="est">Próximamente · 1.25</span><h3>Ductos y accesorios que se mueven</h3><p>Toma el conduit, las curvas o las cajas del empalme y muévelos en el área de trabajo. Se cortan a medida y los conductores siguen el recorrido, ocultos dentro del ducto.</p></figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="novedades-1-23" class="alt">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Nuevo en la versión 1.23</p><h2>Relés inteligentes, temperatura, energía solar y empalmes más reales</h2><p>Si ya tienes Tablerix, actualiza desde Ayuda › Buscar actualizaciones. Tus proyectos y tu licencia se conservan.</p></div>
-    <div class="novs">
-      <figure class="nov"><div class="shot"><img src="img/nov-rele-inteligente.jpg" width="1600" height="960" loading="lazy" alt="Relé inteligente de 16 entradas y 10 salidas montado en el riel, con sus bornes y pantalla en Tablerix."></div><figcaption><h3>Relés inteligentes nuevos</h3><p>Modelos de 6 y 16 entradas, con salidas a relé o transistor, y relé lógico de 230 V AC. Ilustraciones nuevas, con cada borne en su lugar.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-temperatura.jpg" width="1600" height="960" loading="lazy" alt="Ejemplo de ventilador controlado por temperatura: tablero con relé inteligente, guardamotor, contactor y programa en escalera."></div><figcaption><h3>Control por temperatura con PT100</h3><p>Sonda PT100 de 3 hilos, transmisor 0-10 V, entradas analógicas y comparador en escalera. Incluye un ejemplo resuelto de ventilador por temperatura.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-empalme.jpg" width="1600" height="960" loading="lazy" alt="Caja de empalme monofásico con medidor, automático, borne de tierra de bronce y conductores con curvas reales."></div><figcaption><h3>Empalme monofásico más real</h3><p>Conductores con curvas que no pasan sobre el medidor, concéntrico con su cubierta hasta el medidor, borne de tierra de bronce y terminal de ojo.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-fotovoltaico.jpg" width="1600" height="960" loading="lazy" alt="Tablero fotovoltaico con inversor híbrido, protecciones en tres rieles y enchufes industriales al costado."></div><figcaption><h3>Sistema fotovoltaico en dos tableros</h3><p>Ejemplo con inversor híbrido y batería, conduit flexible con llenado según RIC N°04, enchufe industrial y diferenciales de hasta 63 A.</p></figcaption></figure>
-    </div>
-    <h3 style="font-size:24px;margin:48px 0 18px">Empalme monofásico armado en la fachada</h3>
-    <div class="novs">
-      <figure class="nov"><div class="shot"><img src="img/nov-empalme-acometida.jpg" width="1600" height="960" loading="lazy" alt="Acometida con cable concéntrico que entra a la mufa y baja por el conduit galvanizado, junto a la caja de derivación de salida."></div><figcaption><h3>Acometida, mufa y caja de derivación</h3><p>El concéntrico llega a la mufa con su goteo y baja entero por el conduit hasta la caja. La salida al tablero sube a la caja de derivación con fase, neutro y tierra.</p></figcaption></figure>
-      <figure class="nov"><div class="shot"><img src="img/nov-empalme-tierra.jpg" width="1600" height="960" loading="lazy" alt="Conductor de tierra que baja por el conduit con curva hasta la camarilla y la barra de tierra."></div><figcaption><h3>Puesta a tierra hasta la camarilla</h3><p>El conductor de protección sale del borne de tierra de la caja y baja por el conduit con su curva hasta la barra de tierra, dentro de la camarilla.</p></figcaption></figure>
-    </div>
-    <ul class="novlist">
-      <li>Recomendación de sección del conductor según la protección, con botón para corregir.</li>
-      <li>Cables dibujados con su grosor real según la sección.</li>
-      <li>Cotización (PDF y CSV) sin marcas comerciales.</li>
-      <li>Fuentes de 24 V nuevas, de 75 W y de 1 A con DC OK.</li>
-      <li>Tablero plástico de 24 polos, luz piloto DIN, selector 1-0-2 y cajas estancas.</li>
-      <li>Perno de tierra en el gabinete y la puerta de los tableros metálicos.</li>
-      <li>Caja de derivación a la salida del empalme.</li>
-      <li>Nueva ilustración de la cinta transportadora.</li>
-    </ul>
-  </div>
-</section>
-
-<section id="video">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">En 55 segundos</p><h2>Tablerix en acción</h2><p>Todo lo que ves es la interfaz real del programa.</p></div>
-    <div class="video"><video controls preload="metadata" poster="img/poster.jpg" playsinline><source src="video/tablerix-promo.mp4" type="video/mp4">Tu navegador no puede reproducir este video.</video></div>
-  </div>
-</section>
-
-<section id="tiktok" class="alt">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">TikTok</p><h2>Aprende en videos cortos</h2><p>Montaje de tableros, empalmes y circuitos de control, grabados en Tablerix.</p></div>
-    <div class="tks">
-      <a class="tk" href="https://www.tiktok.com/@simuladortablerix" target="_blank" rel="noopener"><div class="shot"><img src="img/tk-partida-directa.jpg" width="540" height="960" loading="lazy" alt=""></div><b>Partida directa de un motor</b><span>Armado del tablero y simulación</span></a>
-      <a class="tk" href="https://www.tiktok.com/@simuladortablerix" target="_blank" rel="noopener"><div class="shot"><img src="img/tk-empalme-poste.jpg" width="540" height="960" loading="lazy" alt=""></div><b>Medidores en poste metálico</b><span>Empalme armado pieza a pieza</span></a>
-      <a class="tk" href="https://www.tiktok.com/@simuladortablerix" target="_blank" rel="noopener"><div class="shot"><img src="img/tk-empalme-monofasico.jpg" width="540" height="960" loading="lazy" alt=""></div><b>Empalme monofásico</b><span>Montaje paso a paso según los pliegos RIC</span></a>
-    </div>
-    <div class="actions" style="margin-top:28px"><a class="btn pri" href="https://www.tiktok.com/@simuladortablerix" target="_blank" rel="noopener">Ver todos en @simuladortablerix</a></div>
-  </div>
-</section>
-
-<section id="funciones">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Funciones</p><h2>Del diseño a la simulación, en un solo programa</h2></div>
-    <div class="feats">
-      <article class="feat">
-        <div class="txt"><span class="tag">Montaje</span><h3>Arma el tablero como en el taller</h3>
-          <ul><li>Gabinete, placa, rieles DIN y canaletas con medidas reales en milímetros.</li><li>Protecciones, contactores, relés, borneras y barras tetrapolares sobre el riel.</li><li>Grilla, ajuste magnético y cotas en vivo para ubicar cada equipo.</li></ul></div>
-        <figure class="shot" style="margin:0"><img src="img/tapas.jpg" width="1600" height="960" alt="Tablero en Tablerix con la cubierta de las canaletas instalada."></figure>
-      </article>
-      <article class="feat">
-        <div class="txt"><span class="tag">Terminaciones</span><h3>Canaletas con cubierta y puerta cerrada</h3>
-          <ul><li>Peina los conductores por las canaletas e instala su cubierta.</li><li>Cierra la puerta y revisa la vista frontal terminada, con pulsadores, pilotos y señalética.</li><li>Equipos de terreno por tubo EMT y escalerilla.</li></ul></div>
-        <figure class="shot" style="margin:0"><img src="img/puerta.jpg" width="1600" height="960" alt="Vista frontal de un tablero con la puerta cerrada en Tablerix."></figure>
-      </article>
-      <article class="feat">
-        <div class="txt"><span class="tag">Simulación</span><h3>Programa el PLC y mira cómo responde</h3>
-          <ul><li>Programación en escalera con contactos, bobinas, temporizadores y contadores.</li><li>Monitor de entradas y salidas en tiempo real: la corriente se ve en verde.</li><li>Fotocélulas, cinta transportadora, motores y sirena que reaccionan al programa.</li></ul></div>
-        <figure class="shot" style="margin:0"><img src="img/plc-cinta.jpg" width="1350" height="520" alt="PLC en marcha en Tablerix: escalera en verde y cinta transportadora con cajas y botellas."></figure>
-      </article>
-      <article class="feat">
-        <div class="txt"><span class="tag">Normativa</span><h3>Empalmes en baja tensión según RIC</h3>
-          <ul><li>Asistente de 7 pasos para empalmes monofásicos y trifásicos.</li><li>Protección, puesta a tierra y alimentador con revisión RIC en cada paso.</li><li>Montaje del empalme en fachada o poste: caja, medidor, camarilla y barra de tierra.</li></ul></div>
-        <figure class="shot" style="margin:0"><img src="img/empalme.jpg" width="1600" height="960" alt="Asistente de empalme en baja tensión de Tablerix con la revisión RIC."></figure>
-      </article>
-      <article class="feat">
-        <div class="txt"><span class="tag">Documentación</span><h3>Unilineal RIC N°18 en lámina PDF</h3>
-          <ul><li>Simbología del RIC N°18 en el unilineal de fuerza y en el esquema de mando.</li><li>Lámina A3 o A4 con rotulación y cuadro de simbología.</li><li>Plano de perforaciones de la puerta a escala.</li></ul></div>
-        <figure class="shot" style="margin:0;background:#fff"><img src="img/unilineal.jpg" width="1600" height="1130" alt="Lámina del diagrama unilineal con simbología RIC N°18 generada por Tablerix."></figure>
-      </article>
-      <article class="feat">
-        <div class="txt"><span class="tag">Presupuesto</span><h3>Lista de materiales lista para cotizar</h3>
-          <ul><li>Se arma sola con lo que hay en el tablero y los metros de cable.</li><li>Descripción técnica sin marcas comerciales y precio unitario por ítem, con IVA.</li><li>Exporta PDF, dossier HTML o planilla CSV.</li></ul></div>
-        <figure class="shot" style="margin:0"><img src="img/materiales.jpg" width="1600" height="960" alt="Lista de materiales y presupuesto de Tablerix."></figure>
-      </article>
-    </div>
-
-    <div class="grid" style="margin-top:56px">
-      <div class="cell"><h3>Buscador de componentes</h3><p>Encuentra cualquier equipo con Ctrl+K, aunque lo escribas con errores.</p></div>
-      <div class="cell"><h3>12 modelos de PLC</h3><p>PLC y relés inteligentes, con sus bornes, entradas y salidas en su lugar.</p></div>
-      <div class="cell"><h3>Corrientes reales</h3><p>Multímetro y pinza, disparos térmicos y magnéticos, selectividad entre protecciones.</p></div>
-      <div class="cell"><h3>Revisión DS N°8 y RIC</h3><p>Avisos de secciones, colores, puesta a tierra y protecciones mientras armas.</p></div>
-      <div class="cell"><h3>Proyectos en archivo</h3><p>Guarda cada tablero como archivo .tablerix y ábrelo con doble clic.</p></div>
-      <div class="cell"><h3>Actualizaciones firmadas</h3><p>Desde el menú Ayuda; solo instala versiones firmadas por Tablerix.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="cotizar">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Cotizar</p><h2>Sabe qué comprar antes de cablear</h2><p>Tablerix arma la lista de materiales a partir del tablero que diseñas, para cotizar sin contar piezas a mano.</p></div>
-    <ul class="plans" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;list-style:none;padding:0">
-      <li class="plan"><h3>Componentes</h3><p>Cantidad de cada equipo, protección, borne y accesorio que lleva la placa.</p></li>
-      <li class="plan"><h3>Canaletas, bandejas y EMT</h3><p>Tramos y medidas de canaleta ranurada, escalerilla y tubo EMT, según el recorrido que dibujas.</p></li>
-      <li class="plan"><h3>Metros de conductor</h3><p>Metros por sección y color, calculados sobre el recorrido de cada circuito. Puedes agregar un 20 % de pérdidas al total.</p></li>
-      <li class="plan"><h3>Presupuesto y dossier</h3><p>Presupuesto con la lista de materiales, y un dossier en PDF a escala con las cotas en milímetros.</p></li>
-    </ul>
-    <p class="note">Las cantidades salen del diseño, así que cualquier cambio en el tablero se refleja en la lista.</p>
-  </div>
-</section>
-
-<section id="temas">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Personalización</p><h2>Cambia el color de la interfaz</h2><p>Elige entre el tema base y varios temas de color. Se aplican al instante desde el menú de temas, sin afectar tus proyectos.</p></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
-      <figure style="margin:0"><img src="img/tema-base.png" width="1280" height="760" loading="lazy" alt="Interfaz de Tablerix con el tema base" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--line)"><figcaption class="note" style="margin-top:8px">Tema base</figcaption></figure>
-      <figure style="margin:0"><img src="img/tema-noche-azul.png" width="1280" height="760" loading="lazy" alt="Interfaz de Tablerix con el tema Noche azul" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--line)"><figcaption class="note" style="margin-top:8px">Tema Noche azul</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="versiones" class="alt">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Versiones</p><h2>La misma base técnica, para dos usos</h2><p>Elige según cómo vas a usar Tablerix.</p></div>
-    <div class="plans">
-      <article class="plan"><h3>PRO</h3><p class="who">Para diseñar y documentar tus proyectos.</p>
-        <ul><li>Todas las funciones de diseño, cableado y simulación</li><li>Empalmes según RIC, unilineal y lámina PDF</li><li>Lista de materiales y presupuesto</li><li>Ejemplos resueltos para partir</li></ul></article>
-      <article class="plan edu"><h3>EDUCACIONAL</h3><p class="who">Todo lo anterior, más prácticas guiadas y evaluación para el aula. Se ofrece por trato directo.</p>
-        <ul><li>Ejercicios y prácticas con enunciado</li><li>Entregas de los estudiantes en archivo sellado</li><li>Revisión y notas de 1,0 a 7,0 con informe PDF</li><li>Acceso Docente (con soluciones) o acceso Estudiante</li></ul>
-        <p class="sub">El estudiante trabaja en su equipo y entrega un archivo; el docente lo revisa y califica en el suyo, sin servidores ni cuentas en línea.</p></article>
-    </div>
-    <p class="note">Cada licencia trae su código de activación y su clave de acceso. Para recibirlos se envía el «ID de este equipo» que muestra el instalador.</p>
-  </div>
-</section>
-
-<section id="comprar">
-  <div class="wrap">
-    <div class="head"><p class="eyebrow">Comprar</p><h2>Tablerix Pro</h2><p>$17.850 CLP con IVA incluido. Licencia anual: vigencia de un año desde la compra. Al vencer, se renueva con un código nuevo.</p><p class="note" style="margin-top:8px">Precio especial durante la BETA, que ayuda al desarrollo del simulador. La versión final tendrá un valor de referencia de $30.000 CLP con IVA al año.</p></div>
-    <div class="box" style="max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px 28px">
-      <ol style="padding-left:20px;display:grid;gap:12px">
-        <li><b>Instala Tablerix</b> en tu computador con Windows. El instalador te pedirá un código de activación; déjalo abierto.</li>
-        <li><b>Copia el ID de este equipo.</b> Aparece en esa misma pantalla de activación.</li>
-        <li><b>Paga con Mercado Pago</b> usando el botón de abajo y, en el formulario, indica el ID de tu equipo.</li>
-        <li><b>Espera la entrega de tus claves.</b> Tu código de activación y tu clave de acceso llegarán por correo en un plazo máximo de 24 horas hábiles. Es un paso manual, porque cada licencia se genera para tu equipo.</li>
-        <li><b>Activa el programa.</b> Pega el código en el instalador junto con la clave. La clave se pide una sola vez en cada equipo.</li>
-      </ol>
-      <p class="note" style="margin-top:20px">La licencia queda atada al ID que indicaste.</p>
-      <div class="actions" style="margin-top:24px"><a class="btn pri" href="https://mpago.la/1LWfY9T" target="_blank" rel="noopener">Pagar $17.850 con Mercado Pago</a><a class="btn sec" href="activacion.html">Ver cómo se activa</a></div>
-    </div>
-  </div>
-</section>
-
-<section id="requisitos">
-  <div class="wrap two">
-    <div>
-      <p class="eyebrow">Requisitos</p><h2>Lo que necesitas</h2>
-      <dl style="margin-top:24px">
-        <dt>Sistema</dt><dd>Windows 10 u 11 de 64 bits</dd>
-        <dt>Instalador</dt><dd>Cerca de 100 MB; se instala para tu usuario, sin permisos de administrador</dd>
-        <dt>Internet</dt><dd>No lo necesita para trabajar; solo para buscar actualizaciones</dd>
-        <dt>Activación</dt><dd>Código de activación y clave de acceso, que se pide solo la primera vez</dd>
-      </dl>
-    </div>
-    <div id="preguntas">
-      <p class="eyebrow">Preguntas</p><h2>Preguntas frecuentes</h2>
-      <div style="margin-top:16px">
-        <details><summary>¿Qué significa que esté en versión BETA?</summary><p>Tablerix está en desarrollo y en actualización permanente. Las funciones pueden cambiar entre versiones.</p></details>
-        <details><summary>¿Se pierden mis proyectos al actualizar?</summary><p>No. La licencia y los proyectos se conservan al instalar una versión nueva.</p></details>
-        <details><summary>¿Puedo cambiar de versión más adelante?</summary><p>Sí. Desde el menú Ayuda › Actualizar plan, con un código nuevo y sin reinstalar.</p></details>
-        <details><summary>¿Qué normativa sigue?</summary><p>El DS N°8 y los pliegos técnicos RIC de la SEC, con redes de 380 V trifásica y 220 V monofásica.</p></details>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="contacto" class="alt cta">
-  <div class="wrap">
-    <div class="box">
-      <p class="eyebrow">Contacto</p><h2>¿Tienes preguntas sobre Tablerix?</h2>
-      <p>Escríbenos y te respondemos.</p>
-      <p class="mail">contacto@tablerix.cl</p>
-    </div>
+<section class="inicio2">
+  <div class="wrap ir">
+    <a class="cell" href="novedades.html"><h3>Novedades</h3><p>Empalme en poste, relés inteligentes y lo que viene en la 1.25.</p></a>
+    <a class="cell" href="funciones.html"><h3>Funciones</h3><p>Montaje, simulación, empalmes, planos y lista de materiales.</p></a>
+    <a class="cell" href="videos.html"><h3>Videos</h3><p>El programa en 55 segundos y los videos cortos de TikTok.</p></a>
+    <a class="cell" href="ayuda.html"><h3>Ayuda</h3><p>Preguntas frecuentes, requisitos del computador y contacto.</p></a>
   </div>
 </section>
 </main>
@@ -408,21 +64,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   </div>
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "87e76e8c9acd448b93ea783cd3ab0c1a"}'></script><!-- End Cloudflare Web Analytics -->
-<script>
-document.documentElement.classList.add('js');
-(()=>{const C=document.getElementById('car');if(!C)return;const T=C.querySelector('.car-track'),S=[...C.querySelectorAll('.car-slide')],D=C.querySelector('.car-dots'),B=C.querySelector('.car-bar');
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MS=5000;let i=0,tm=null,paused=false;C.style.setProperty('--car-t',MS+'ms');
-S.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ver diapositiva '+(k+1));b.onclick=()=>{go(k);restart()};D.appendChild(b)});
-const dots=[...D.children];
-function go(k){i=(k+S.length)%S.length;T.style.transform='translateX('+(-100*i)+'%)';S.forEach((s,n)=>{s.classList.toggle('on',n===i);s.setAttribute('aria-hidden',n!==i)});dots.forEach((d,n)=>d.setAttribute('aria-current',n===i))}
-function restart(){clearTimeout(tm);C.classList.remove('run');if(RM||paused)return;void B.offsetWidth;C.classList.add('run');tm=setTimeout(()=>{go(i+1);restart()},MS)}
-C.querySelector('.car-prev').onclick=()=>{go(i-1);restart()};C.querySelector('.car-next').onclick=()=>{go(i+1);restart()};
-const pause=v=>{paused=v;restart()};C.addEventListener('mouseenter',()=>pause(true));C.addEventListener('mouseleave',()=>pause(false));C.addEventListener('focusin',()=>pause(true));C.addEventListener('focusout',()=>pause(false));
-document.addEventListener('visibilitychange',()=>pause(document.hidden));
-let x0=null;C.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});C.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));restart()}x0=null});
-go(0);restart()})();
-(()=>{const els=document.querySelectorAll('.feat,.nov,.cell,.plan,.head');els.forEach(e=>e.classList.add('reveal'));if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>io.observe(e))})();
-</script>
+<script src="sitio.js?v=1"></script>
 </body>
 </html>
