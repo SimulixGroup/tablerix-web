@@ -12,46 +12,92 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=1">
-<script>/* enlaces antiguos de la página única */(()=>{const m={'novedades':'novedades.html','novedades-1-23':'novedades.html','video':'videos.html','tiktok':'videos.html#tiktok','funciones':'funciones.html','cotizar':'funciones.html#cotizar','temas':'funciones.html#colores','versiones':'comprar.html#versiones','comprar':'comprar.html','requisitos':'ayuda.html#requisitos','preguntas':'ayuda.html','contacto':'ayuda.html#contacto'}[location.hash.slice(1)];if(m)location.replace(m)})()</script>
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Tablerix, inicio"><img src="img/logo.svg" alt=""><b>Tabler<em>ix</em></b></a>
-    <nav class="nav" aria-label="Páginas">
-      <a class="ini" href="index.html" aria-current="page">Inicio</a><a href="novedades.html">Novedades</a><a href="funciones.html">Funciones</a><a href="videos.html">Videos</a><a href="comprar.html">Comprar</a><a href="ayuda.html">Ayuda</a>
+    <a class="brand" href="#inicio" aria-label="Tablerix, inicio"><img src="img/logo.svg" alt=""><b>Tabler<em>ix</em></b></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#funciones">Qué hace</a><a href="#video">Video</a><a href="#preguntas">Preguntas</a>
     </nav>
+    <a class="btn pri" href="#comprar">Comprar</a>
   </div>
-<div class="tick" aria-label="Tablerix 1.23.1 ya está disponible"><a href="novedades.html"><div class="tick-in" aria-hidden="true"><span><b>Disponible</b>Tablerix 1.23.1 ya está disponible</span><span>Empalme monofásico en poste metálico</span><span><b>Próximamente</b>1.25: tablero domiciliario a medida y contactores nuevos</span><span>Relés inteligentes de 6 y 16 entradas</span><span>Control de temperatura con PT100 y transmisor 0-10 V</span><span>Empalme monofásico armado en fachada</span><span>Sistema fotovoltaico con inversor y batería</span><span>Sección del conductor recomendada según la protección</span><span>Cotización sin marcas comerciales</span><span>Actualiza desde Ayuda › Buscar actualizaciones</span><span><b>Disponible</b>Tablerix 1.23.1 ya está disponible</span><span>Empalme monofásico en poste metálico</span><span><b>Próximamente</b>1.25: tablero domiciliario a medida y contactores nuevos</span><span>Relés inteligentes de 6 y 16 entradas</span><span>Control de temperatura con PT100 y transmisor 0-10 V</span><span>Empalme monofásico armado en fachada</span><span>Sistema fotovoltaico con inversor y batería</span><span>Sección del conductor recomendada según la protección</span><span>Cotización sin marcas comerciales</span><span>Actualiza desde Ayuda › Buscar actualizaciones</span></div></a></div>
 </header>
 
-<main>
+<main id="inicio">
 <section class="hero">
   <div class="wrap">
     <div>
       <div class="beta"><span>BETA</span>Versión BETA · En desarrollo</div>
-      <p style="margin:-8px 0 18px"><a href="novedades.html" style="font-weight:600;text-decoration:none">Lo nuevo: empalme en poste y lo que viene en la 1.25 →</a></p>
       <h1>Diseña, cablea y simula tableros eléctricos <em>a escala real</em>.</h1>
-      <p class="lead">Arma el tablero pieza por pieza, peina los cables por las canaletas y prueba el PLC con sensores y motores antes de tocar un solo cable.</p>
+      <p class="lead">Prueba tu tablero en el computador antes de tocar un solo cable.</p>
       <div class="actions">
-        <a class="btn pri" href="comprar.html">Comprar Tablerix Pro</a>
-        <a class="btn sec" href="videos.html">Ver el video</a>
+        <a class="btn pri" href="#comprar">Comprar por $17.850 al año</a>
+        <a class="btn sec" href="#video">Ver el video</a>
       </div>
-      <div class="facts"><span><b>DS N°8</b> y pliegos RIC</span><span><b>Escala 1:1</b> en mm</span><span><b>Windows</b> · funciona sin internet</span></div>
+      <div class="facts"><span><b>DS N°8</b> y pliegos RIC</span><span><b>Windows</b> · funciona sin internet</span></div>
     </div>
-    <div class="car" id="car" role="region" aria-roledescription="carrusel" aria-label="Novedades de Tablerix"><div class="car-track"><figure class="car-slide on" aria-roledescription="diapositiva" aria-label="1 de 10"><img src="img/tablero.jpg" width="1600" height="960" alt="Tablero eléctrico armado en Tablerix: placa con rieles DIN, protecciones, canaletas y puerta con pulsadores."><figcaption><b>Tablero armado a escala real, con canaletas y puerta</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="2 de 10"><img src="img/nov-domiciliario-cerrado.jpg" width="1600" height="960" loading="lazy" alt="Tableros domiciliarios de 24 polos cerrados, plástico y metálico, con los módulos rotulados."><figcaption><span>Pronto 1.25</span><b>Tablero domiciliario a medida, plástico o metálico</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="3 de 10"><img src="img/nov-contactor.jpg" width="1600" height="960" loading="lazy" alt="Contactor con relé térmico acoplado sobre riel DIN, con sus conductores numerados."><figcaption><span>Pronto 1.25</span><b>Contactor y relé térmico como los reales</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="4 de 10"><img src="img/nov-poste.jpg" width="1600" height="960" loading="lazy" alt="Caja de empalme monofásico en poste metálico, con medidor, automático y conductores."><figcaption><span>Nuevo</span><b>Empalme monofásico en poste metálico</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="5 de 10"><img src="img/nov-rele-inteligente.jpg" width="1600" height="960" loading="lazy" alt="Relé inteligente de 16 entradas y 10 salidas montado en el riel."><figcaption><span>Nuevo 1.23</span><b>Relés inteligentes de 6 y 16 entradas</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="6 de 10"><img src="img/nov-empalme.jpg" width="1600" height="960" loading="lazy" alt="Caja de empalme monofásico con medidor, automático y borne de tierra de bronce."><figcaption><span>Nuevo 1.23</span><b>Empalme monofásico: caja, medidor y automático</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="7 de 10"><img src="img/nov-empalme-acometida.jpg" width="1600" height="960" loading="lazy" alt="Acometida con cable concéntrico que entra a la mufa y baja por el conduit."><figcaption><span>Nuevo 1.23</span><b>Acometida, mufa y caja de derivación</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="8 de 10"><img src="img/nov-temperatura.jpg" width="1600" height="960" loading="lazy" alt="Tablero con relé inteligente y programa en escalera para controlar un ventilador por temperatura."><figcaption><span>Nuevo 1.23</span><b>Control por temperatura con PT100</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="9 de 10"><img src="img/nov-empalme-tierra.jpg" width="1600" height="960" loading="lazy" alt="Conductor de tierra que baja por el conduit hasta la barra de tierra en la camarilla."><figcaption><span>Nuevo 1.23</span><b>Puesta a tierra hasta la camarilla</b></figcaption></figure><figure class="car-slide" aria-roledescription="diapositiva" aria-label="10 de 10"><img src="img/nov-fotovoltaico.jpg" width="1600" height="960" loading="lazy" alt="Tablero fotovoltaico con inversor híbrido y enchufes industriales."><figcaption><span>Nuevo 1.23</span><b>Sistema fotovoltaico con inversor y batería</b></figcaption></figure></div><button class="car-btn car-prev" type="button" aria-label="Anterior">‹</button><button class="car-btn car-next" type="button" aria-label="Siguiente">›</button><div class="car-dots"></div><div class="car-bar"></div></div>
+    <div class="shot"><img src="img/tablero.jpg" width="1600" height="960" alt="Tablero eléctrico armado en Tablerix: placa con rieles DIN, protecciones, canaletas y puerta con pulsadores."></div>
   </div>
 </section>
 
-<section class="inicio2">
-  <div class="wrap ir">
-    <a class="cell" href="novedades.html"><h3>Novedades</h3><p>Empalme en poste, relés inteligentes y lo que viene en la 1.25.</p></a>
-    <a class="cell" href="funciones.html"><h3>Funciones</h3><p>Montaje, simulación, empalmes, planos y lista de materiales.</p></a>
-    <a class="cell" href="videos.html"><h3>Videos</h3><p>El programa en 55 segundos y los videos cortos de TikTok.</p></a>
-    <a class="cell" href="ayuda.html"><h3>Ayuda</h3><p>Preguntas frecuentes, requisitos del computador y contacto.</p></a>
+<section id="funciones" class="alt">
+  <div class="wrap">
+    <h2>Qué puedes hacer</h2>
+    <div class="hace">
+      <figure><img src="img/c-tablero.jpg" width="720" height="540" loading="lazy" alt="Tablero eléctrico con protecciones, contactor y canaletas, y su puerta con pulsadores."><figcaption><h3>Arma el tablero</h3><p>Gabinete, protecciones, canaletas y cables con medidas reales en milímetros.</p></figcaption></figure>
+      <figure><img src="img/c-plc.jpg" width="720" height="540" loading="lazy" alt="Programa en escalera en marcha junto al motor de una cinta transportadora."><figcaption><h3>Simula el control</h3><p>Programa el PLC en escalera y mira reaccionar motores, sensores y pilotos.</p></figcaption></figure>
+      <figure><img src="img/c-empalme.jpg" width="720" height="540" loading="lazy" alt="Caja de empalme monofásico con medidor, automático y conductores."><figcaption><h3>Monta empalmes</h3><p>Empalmes en baja tensión con revisión según los pliegos RIC, en fachada o poste.</p></figcaption></figure>
+      <figure><img src="img/c-planos.jpg" width="720" height="540" loading="lazy" alt="Diagrama unilineal con simbología RIC N°18 generado por Tablerix."><figcaption><h3>Entrega planos y costos</h3><p>Unilineal RIC N°18 en PDF y lista de materiales lista para cotizar.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap vid">
+    <div class="video"><video controls preload="metadata" poster="img/poster.jpg" playsinline><source src="video/tablerix-promo.mp4" type="video/mp4">Tu navegador no puede reproducir este video.</video></div>
+    <div><h2>Míralo en 55 segundos</h2><p>Todo lo que ves es la interfaz real del programa. En TikTok hay más videos de montaje de tableros y empalmes.</p>
+      <a class="btn sec" href="https://www.tiktok.com/@simuladortablerix" target="_blank" rel="noopener">Ver videos en TikTok</a></div>
+  </div>
+</section>
+
+<section id="comprar" class="alt">
+  <div class="wrap compra">
+    <div>
+      <h2>Tablerix Pro</h2>
+      <p class="precio">$17.850 CLP</p>
+      <p class="note">Licencia por un año para un computador, con IVA incluido. Precio especial durante la BETA; la versión final tendrá un valor de referencia de $30.000 CLP con IVA al año.</p>
+      <div class="actions" style="margin-top:20px"><a class="btn pri" href="https://mpago.la/1LWfY9T" target="_blank" rel="noopener">Pagar con Mercado Pago</a><a class="btn sec" href="activacion.html">Instalar y activar</a></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:16px">Cómo se compra</h3>
+      <ol>
+        <li><b>Instala Tablerix</b> y copia el «ID de este equipo» que aparece en la pantalla de activación.</li>
+        <li><b>Paga con Mercado Pago</b> e indica ese ID en el formulario. La licencia queda atada a él.</li>
+        <li><b>Recibe tu código y tu clave</b> por correo, en un máximo de 24 horas hábiles, y pégalos en el instalador.</li>
+      </ol>
+      <p class="note edu"><b style="color:var(--ink)">¿Eres docente?</b> La versión Educacional agrega prácticas guiadas, entregas de estudiantes y notas. Se ofrece por trato directo: contacto@tablerix.cl</p>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="wrap ayuda">
+    <div>
+      <h2>Preguntas frecuentes</h2>
+        <details><summary>¿Qué significa que esté en versión BETA?</summary><p>Tablerix está en desarrollo y en actualización permanente. Las funciones pueden cambiar entre versiones.</p></details>
+        <details><summary>¿Qué trae de nuevo?</summary><p>La versión 1.23.1 ya incluye empalme en poste metálico, relés inteligentes y control por temperatura con PT100. La 1.25, próximamente, suma tablero domiciliario a medida y contactores nuevos.</p></details>
+        <details><summary>¿Se pierden mis proyectos al actualizar?</summary><p>No. La licencia y los proyectos se conservan al instalar una versión nueva.</p></details>
+        <details><summary>¿Qué normativa sigue?</summary><p>El DS N°8 y los pliegos técnicos RIC de la SEC, con redes de 380 V trifásica y 220 V monofásica.</p></details>
+    </div>
+    <div>
+      <h2 id="requisitos">Requisitos</h2>
+      <p class="note" style="margin:0">Windows 10 u 11 de 64 bits. No necesita internet para trabajar ni permisos de administrador para instalarse.</p>
+      <h2 id="contacto" style="margin:32px 0 0">Contacto</h2>
+      <p class="mail">contacto@tablerix.cl</p>
+    </div>
   </div>
 </section>
 </main>
@@ -59,11 +105,9 @@
 <footer>
   <div class="wrap">
     <span>© 2026 Tablerix. Todos los derechos reservados.</span>
-    <span>Versión BETA: en desarrollo y en actualización permanente.</span>
     <span>Las marcas y modelos citados son propiedad de sus respectivos titulares. Tablerix no tiene relación comercial con ellos ni están respaldados por ellos.</span>
   </div>
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "87e76e8c9acd448b93ea783cd3ab0c1a"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="sitio.js?v=1"></script>
 </body>
 </html>
