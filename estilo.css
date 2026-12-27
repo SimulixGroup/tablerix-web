@@ -150,3 +150,31 @@ footer{padding-block:clamp(48px,6vw,80px)}
 .rot .t{grid-column:1/-1;font-size:14.5px;color:var(--sub)}
 @media(max-width:820px){.rot{grid-template-columns:1fr 1fr}.rot .g{grid-column:1/-1;grid-row:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* color: placa, conductores y pulsadores */
+:root{--azul:#1b55ad;--azul2:#123b7c;--ama:#ffc82e;--rojo:#cf2a22;--cielo:#cfe4f5}
+.top::after{content:"";display:block;height:6px;background:linear-gradient(90deg,#2a6fdb 0 20%,#262a2e 0 40%,#d6332a 0 60%,#f2f2ee 0 80%,#3aa845 0)}
+.top{border:0}
+.top .btn:not(.alt),.verde{background:var(--marcha);border-color:var(--marcha);color:#fff}.top .btn:not(.alt):hover,.verde:hover{background:#0f5f2b}
+.port{background:var(--placa)}.port .lead{color:var(--ink)}
+.port .btn.alt:hover{background:var(--ink)}
+.ficha{background:var(--ama)}.ficha dl div{border-color:rgba(21,24,26,.3)}.ficha dt{color:#3d3a2c}
+#accionar{background:var(--azul);color:#fff}#accionar .lead{color:#e2ecfa}
+.acc,.mandos{color:var(--ink);background:#fff}
+#accionar :focus-visible{outline-color:var(--ama)}
+.b-s1{background:var(--marcha);border-color:var(--marcha)}.b-s1:hover{background:#0f5f2b}
+.b-s0,.b-s0.btn{background:var(--rojo);border-color:var(--rojo);color:#fff}.b-s0:hover{background:#a81e17}
+.b-se,.b-se.btn{background:var(--ama);border-color:var(--ama);color:var(--ink)}.b-se:hover{background:#eeb400}
+#programa{background:var(--cielo)}#programa .cols p,#programa .txt p{color:#33424f}
+.placa{background:var(--ama)}
+.hojas img{box-shadow:0 2px 0 rgba(0,0,0,.2),0 18px 36px -12px rgba(90,60,0,.5)}
+.vers dt{display:flex;align-items:center;gap:14px;align-self:start}
+.vers dt b{font-weight:600;background:var(--marcha);color:#fff;border-radius:4px;padding:8px 14px;min-width:96px;text-align:center}
+.vers>div:first-child dt b{background:var(--placa);color:var(--ink)}
+.vers dt span{margin:0}
+.neg{background:var(--azul2)}.neg .lead{color:#dbe6f6}.neg .btn{background:var(--ama);border-color:var(--ama)}.neg .btn:hover{background:#eeb400}
+#comprar .pre>div{background:var(--placa);padding:clamp(24px,3.4vw,48px);border-radius:4px}#comprar .pre .nota{color:var(--ink)}
+.pasos li::before{background:var(--azul);border-color:var(--azul);color:#fff}
+#comprar td.si{color:var(--marcha);font-weight:600}#comprar thead th{border-color:var(--azul)}
+#preguntas{background:var(--cielo)}#preguntas details,#preguntas .req div{border-color:#8fb0cb}#preguntas details p,#preguntas .req dt{color:#33424f}
+.rot .g{background:var(--marcha);color:#fff}.rot .g small{color:#fff}
